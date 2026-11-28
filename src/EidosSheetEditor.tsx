@@ -302,6 +302,8 @@ export default function EidosSheetEditor({
   const artificialPS = data.origin === 'Mago Artificial' && (data.artificialBody || 'PV') === 'PS' ? level : 0;
   const pvMaximum = 5 + (5 * level) + (5 * attrs.vigor) + (3 * attrs.forca) + attrs.expressao + artificialPV + (data.pvBonus || 0);
   const psMaximum = 3 + (2 * level) + (3 * attrs.expressao) + attrs.intelecto + attrs.carisma + artificialPS + (data.psBonus || 0) - (2 * (data.sequelae || 0));
+  const defenseAdjustment = character.defenseAdjustment || 0;
+  const defenseValue = 8 + attrs.destreza + Math.ceil((level + (2 * attrs.vigor) + attrs.forca) / 3) + defenseAdjustment;
   const currentPS = data.psCurrent ?? psMaximum;
   const [psPulse, setPsPulse] = useState(0);
   const previousPS = useRef(currentPS);
@@ -426,6 +428,23 @@ export default function EidosSheetEditor({
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Field label="Sequelas" type="number" value={data.sequelae || 0} onChange={value => updateData({ sequelae: Number(value) })} />
               <div className="eidos-option-card"><CheckField label="Ponto de Milagre" checked={Boolean(data.miraclePoint)} onChange={checked => updateData({ miraclePoint: checked })} /></div>
+            </div>
+            <div className="eidos-resource-card mt-4 grid gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-[#403b68]">Defesa</p>
+                  <p aria-label="Valor da Defesa" className="font-[family-name:var(--font-eidos-display)] text-2xl font-bold text-[#2a2550]">{defenseValue}</p>
+                </div>
+                <div className="w-40">
+                  <Field
+                    label="Modificação manual"
+                    type="number"
+                    value={defenseAdjustment}
+                    onChange={value => onChange({ defenseAdjustment: Number(value) })}
+                  />
+                </div>
+              </div>
+              <ReferenceNote>Defesa = 8 + Destreza + ⌈(nível + 2 × Vigor + Força) / 3⌉ + modificação manual.</ReferenceNote>
             </div>
           </div>
           <div className="grid content-start gap-4">
