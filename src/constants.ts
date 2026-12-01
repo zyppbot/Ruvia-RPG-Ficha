@@ -11,10 +11,21 @@ export const SUPPLEMENT_OPTIONS = [
   { value: 'infames-condutores', label: 'Personagem do Suplemento Infames Condutores' },
   { value: 'fading-humans', label: 'Personagem do Suplemento Fading Humans' },
   { value: 'ad-astra', label: 'Personagem do Suplemento Ad Astra' },
+  { value: 'nave', label: 'Nave (Suplemento Ad Astra)' },
   { value: 'nova-ruvia', label: 'Personagem do Suplemento Nova Rúvia' },
   { value: 'portadores-milagres', label: 'Personagem do Suplemento Portadores de Milagres' },
   { value: 'eidos', label: 'Personagem do Suplemento Eidos' },
-  { value: 'nave', label: 'Nave (Suplemento Ad Astra)' },
+  { value: 'phantom-signal', label: 'Personagem do Suplemento Phantom Signal' },
+] as const;
+
+export const PHANTOM_ORIGINS = [
+  { name: 'Corp', basePV: 11, baseRAM: 3, eddies: 400, abilityName: 'Memória Corporativa' },
+  { name: 'Nômade', basePV: 14, baseRAM: 2, eddies: 100, abilityName: 'Nascido na Estrada' },
+  { name: 'Gangster', basePV: 15, baseRAM: 1, eddies: 150, abilityName: 'Território' },
+  { name: 'Gambé', basePV: 14, baseRAM: 2, eddies: 250, abilityName: 'Olho de Tira' },
+  { name: 'Mídia', basePV: 10, baseRAM: 3, eddies: 300, abilityName: 'Seguidores' },
+  { name: 'Veterano', basePV: 16, baseRAM: 1, eddies: 200, abilityName: 'Instinto de Guerra' },
+  { name: 'Sucateiro', basePV: 13, baseRAM: 2, eddies: 50, abilityName: 'Olho para Sucata' },
 ] as const;
 
 export const EIDOS_FAMILIES = [

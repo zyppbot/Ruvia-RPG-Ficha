@@ -34,6 +34,7 @@ const SUPPLEMENT_DOT: Record<string, string> = {
   'nova-ruvia': 'bg-cyan-400',
   'portadores-milagres': 'bg-emerald-400',
   eidos: 'bg-violet-400',
+  'phantom-signal': 'bg-[#4be7ff]',
   nave: 'bg-sky-300',
 };
 

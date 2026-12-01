@@ -38,6 +38,7 @@ export const SUPPLEMENT_TO_OFICINA_PAGE: Record<Exclude<CharacterSupplement, 'na
   'nova-ruvia': 'nova-ruvia',
   'portadores-milagres': 'portadores',
   eidos: 'eidos',
+  'phantom-signal': 'phantom-signal',
 };
 
 export const OFICINA_PAGE_TO_SUPPLEMENT: Record<string, Exclude<CharacterSupplement, 'nave'>> = {
@@ -49,6 +50,7 @@ export const OFICINA_PAGE_TO_SUPPLEMENT: Record<string, Exclude<CharacterSupplem
   'nova-ruvia': 'nova-ruvia',
   portadores: 'portadores-milagres',
   eidos: 'eidos',
+  'phantom-signal': 'phantom-signal',
 };
 
 const SUPPLEMENT_LABEL: Record<string, string> = {
@@ -60,6 +62,7 @@ const SUPPLEMENT_LABEL: Record<string, string> = {
   'nova-ruvia': 'Nova Rúvia',
   'portadores-milagres': 'Portadores de Milagres',
   eidos: 'Eidos',
+  'phantom-signal': 'Phantom Signal',
 };
 
 const EIDOS_CAT_TO_ID: Record<string, string> = {

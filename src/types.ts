@@ -58,6 +58,7 @@ export type CharacterSupplement =
   | 'nova-ruvia'
   | 'portadores-milagres'
   | 'eidos'
+  | 'phantom-signal'
   | 'nave';
 
 export type EidosOrigin = 'Mago de Casta' | 'Insurgente' | 'Mago Artificial';
@@ -354,6 +355,247 @@ export interface SupplementProtocol {
   orvCode?: string;
 }
 
+export type PhantomOriginName =
+  | ''
+  | 'Corp'
+  | 'Nômade'
+  | 'Gangster'
+  | 'Gambé'
+  | 'Mídia'
+  | 'Veterano'
+  | 'Sucateiro';
+
+export interface PhantomAttributes {
+  forca: number;
+  destreza: number;
+  vigor: number;
+  tecnica: number;
+  intelecto: number;
+  moral: number;
+}
+
+export interface PhantomOriginAbility {
+  id: string;
+  name: string;
+  cost: 3 | 4 | 5;
+  actionType: string;
+  ram: string;
+  description: string;
+}
+
+export interface PhantomComplication {
+  id: string;
+  name: string;
+  value: 3 | 4 | 5;
+  description: string;
+}
+
+export interface PhantomSkillEntry {
+  pt: number;
+  manualBonus: number;
+}
+
+export interface PhantomAbility {
+  id: string;
+  name: string;
+  tree: 'Força' | 'Destreza' | 'Vigor' | 'Técnica' | 'Intelecto' | 'Moral' | 'Customizado';
+  customTree?: string;
+  requirement: string;
+  actionType: string;
+  ramCost: string;
+  description: string;
+}
+
+export interface PhantomAdvantage {
+  id: string;
+  name: string;
+  category: 'Matador' | 'Trilha-Rede' | 'Shinobi' | 'Bruto' | 'Engenheiro' | 'Customizado';
+  customCategory?: string;
+  rank: 'I' | 'II' | 'III' | 'IV' | 'V' | 'Suprema';
+  effect: string;
+}
+
+export interface PhantomTalent {
+  id: string;
+  name: string;
+  theme: 'Combate' | 'Rua' | 'Rede' | 'Social' | 'Cromo' | 'Veículos' | 'Customizado';
+  customTheme?: string;
+  description: string;
+}
+
+export type PhantomBodyLocation =
+  | 'Córtex Frontal'
+  | 'Braços'
+  | 'Mãos'
+  | 'Olhos'
+  | 'Rosto'
+  | 'Esqueleto'
+  | 'Pele'
+  | 'Sistema Nervoso'
+  | 'Sistema Circulatório'
+  | 'Pernas'
+  | 'Cyberdeck';
+
+export interface PhantomChromeSlot {
+  id: string;
+  location: PhantomBodyLocation;
+  name: string;
+  category: number;
+  isBasic: boolean;
+  keyAttribute: keyof PhantomAttributes | 'Customizado';
+  customKeyAttrName?: string;
+  customKeyAttrValue?: number;
+  mode: 'Passivo' | 'Ativo' | 'Passivo e ativo';
+  actionType: string;
+  ram: string;
+  effect: string;
+  isExtra?: boolean;
+}
+
+export interface PhantomHack {
+  id: string;
+  name: string;
+  type: string;
+  actionType: string;
+  ram: string;
+  effect: string;
+  isExtraSlot?: boolean;
+}
+
+export interface PhantomDaemon {
+  id: string;
+  name: string;
+  ram: string;
+  effect: string;
+  usedInDive: boolean;
+}
+
+export type PhantomItemCategory = 1 | 2 | 3 | 4 | 5;
+
+export interface PhantomInventoryItem {
+  id: string;
+  name: string;
+  category: PhantomItemCategory;
+  description: string;
+}
+
+export interface PhantomWeapon {
+  id: string;
+  name: string;
+  type: string;
+  category: PhantomItemCategory;
+  damage: string;
+  range: string;
+  properties: string;
+}
+
+export interface PhantomArmor {
+  name: string;
+  category: PhantomItemCategory;
+  bonus: string;
+}
+
+export interface PhantomConsumable {
+  id: string;
+  name: string;
+  quantity: number;
+  effect: string;
+}
+
+export interface PhantomDrone {
+  id: string;
+  name: string;
+  category: PhantomItemCategory;
+  currentPV: number;
+  maxPV: number;
+  defense: number;
+  attack: string;
+}
+
+export interface PhantomVehicleMod {
+  id: string;
+  name: string;
+  category: PhantomItemCategory;
+  description: string;
+}
+
+export interface PhantomVehicle {
+  id: string;
+  name: string;
+  vehicleType: string;
+  category: PhantomItemCategory;
+  currentPV: number;
+  maxPV: number;
+  defense: number;
+  movement: number;
+  armor: number;
+  seats: number;
+  security: number;
+  refinements: {
+    engine: { value: number; category: PhantomItemCategory };
+    armor: { value: number; category: PhantomItemCategory };
+    wheels: { value: number; category: PhantomItemCategory };
+    structure: { value: number; category: PhantomItemCategory };
+    electronics: { value: number; category: PhantomItemCategory };
+    security: { value: number; category: PhantomItemCategory };
+  };
+  customMods: PhantomVehicleMod[];
+  mountedWeapons: { id: string; name: string; category: PhantomItemCategory; description: string }[];
+  notes: string;
+}
+
+export interface PhantomSignalSheetData {
+  origin?: PhantomOriginName;
+  originBasePV?: number;
+  originBaseRAM?: number;
+  freeOriginAbilityName?: string;
+  freeOriginAbilityDescription?: string;
+  originBudgetSpentManual?: number | null;
+  originBudgetTotalManual?: number | null;
+  originAttrBought?: number;
+  originRamBought?: number;
+  originPvPurchases?: number;
+  originPtBought?: number;
+  originEddiesPurchases?: number;
+  originAbilities?: PhantomOriginAbility[];
+  complications?: PhantomComplication[];
+  fragileBody?: boolean;
+  unstableMind?: boolean;
+  attributes?: PhantomAttributes;
+  pvCurrent?: number;
+  pvTrainVitality?: number;
+  pvBonus?: number;
+  ramChips?: boolean[];
+  ramBonus?: number;
+  ramRechargeBonus?: number;
+  defenseBonus?: number;
+  netDefenseBonus?: number;
+  movementBonus?: number;
+  chromeCapacityBonus?: number;
+  extraPT?: number;
+  skills?: Record<string, PhantomSkillEntry>;
+  abilitiesChosenManual?: number | null;
+  abilitiesAvailableManual?: number | null;
+  abilities?: PhantomAbility[];
+  advantages?: PhantomAdvantage[];
+  talents?: PhantomTalent[];
+  psychosisMarks?: boolean[];
+  chromeSlots?: PhantomChromeSlot[];
+  extraHackSlots?: number;
+  hackDCBonus?: number;
+  cyberdeckCategoryOverride?: number | null;
+  installedHacks?: PhantomHack[];
+  hackLibrary?: PhantomHack[];
+  daemons?: PhantomDaemon[];
+  eddies?: number;
+  inventory?: PhantomInventoryItem[];
+  weapons?: PhantomWeapon[];
+  armor?: PhantomArmor;
+  consumables?: PhantomConsumable[];
+  drones?: PhantomDrone[];
+  vehicles?: PhantomVehicle[];
+}
+
 export interface SupplementData {
   element?: 'Fogo' | 'Terra' | 'Água' | 'Ar' | 'Nenhum';
   elementRank?: number;
@@ -403,6 +645,7 @@ export interface SupplementData {
   resourceCount?: number;
   destransformed?: boolean;
   eidos?: EidosSheetData;
+  phantomSignal?: PhantomSignalSheetData;
 }
 
 export interface CharacterSheet {
