@@ -20,6 +20,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { PHANTOM_ORIGINS } from './constants';
+import { OficinaCodeBar } from './OficinaCodeBar';
 import {
   CHROME_CATEGORY_MIN_ATTR,
   PHANTOM_ATTRIBUTE_FIELDS,
@@ -4047,6 +4048,8 @@ export default function PhantomSignalSheetEditor({
             );
           })}
         </nav>
+
+        <OficinaCodeBar character={character} onApply={onChange} variant="phantom" />
 
         {activeTab === 'Personagem' && renderPersonagemTab()}
         {activeTab === 'Origem' && renderOrigemTab()}

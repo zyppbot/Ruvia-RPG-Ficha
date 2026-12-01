@@ -12,8 +12,14 @@ import type {
   MiracleGift,
   NovaVehicle,
   NovaVehicleCategory,
+  PhantomAttributes,
+  PhantomBodyLocation,
+  PhantomChromeSlot,
+  PhantomHack,
+  PhantomSignalSheetData,
   SupplementProtocol,
 } from './types';
+import { createDefaultPhantomChromeSlots } from './phantomSignalMath';
 
 export interface OrvPayload {
   v?: number;
@@ -583,6 +589,66 @@ export function importOrvCodeIntoCharacter(character: CharacterSheet, rawCode: s
         ok: true,
         updates: { supplementData: { ...sd, vehicles: [...(sd.vehicles || []), vehicle] } },
         message: `Veículo "${vehicle.name}" adicionado à Garagem.`,
+      };
+    }
+  }
+
+  // Phantom Signal
+  if (currentSupp === 'phantom-signal') {
+    const sd = character.supplementData || {};
+    const ps: PhantomSignalSheetData = { ...(sd.phantomSignal || {}) };
+    if (payload.c === 'ps-imp') {
+      const location = String(entry.location || s.local || 'Olhos') as PhantomBodyLocation;
+      const category = Math.max(1, Math.min(5, Number(entry.category ?? meta.cat ?? 1)));
+      const slots = (ps.chromeSlots && ps.chromeSlots.length > 0
+        ? ps.chromeSlots.slice()
+        : createDefaultPhantomChromeSlots());
+      const newSlot: PhantomChromeSlot = {
+        id: crypto.randomUUID(),
+        location,
+        name,
+        category,
+        isBasic: false,
+        keyAttribute: (String(entry.keyAttribute || 'moral') as keyof PhantomAttributes),
+        customKeyAttrName: '',
+        customKeyAttrValue: 1,
+        mode: (String(entry.mode || 'Passivo') as PhantomChromeSlot['mode']),
+        actionType: String(entry.actionType || (entry.mode === 'Passivo' ? 'Passiva' : 'Ação secundária')),
+        ram: String(entry.ram ?? meta.ram ?? '0'),
+        effect: String(entry.effect || description),
+      };
+      const emptyIdx = slots.findIndex(
+        slot => slot.location === location && !String(slot.name || '').trim() && !(Number(slot.category) > 0),
+      );
+      if (emptyIdx >= 0) {
+        slots[emptyIdx] = { ...slots[emptyIdx], ...newSlot, id: slots[emptyIdx].id, isExtra: slots[emptyIdx].isExtra };
+      } else {
+        slots.push({ ...newSlot, isExtra: true });
+      }
+      return {
+        ok: true,
+        updates: { supplementData: { ...sd, phantomSignal: { ...ps, chromeSlots: slots } } },
+        message: `Implante "${name}" adicionado em Cromo (${location}).`,
+      };
+    }
+    if (payload.c === 'ps-hack') {
+      const hack: PhantomHack = {
+        id: crypto.randomUUID(),
+        name,
+        type: String(entry.type || s.tipo || 'Hack de combate'),
+        actionType: String(entry.actionType || (s.tipo === 'Hack rápido' ? 'Ação secundária' : 'Ação primária')),
+        ram: String(entry.ram ?? meta.ram ?? '1'),
+        effect: String(entry.effect || description),
+      };
+      return {
+        ok: true,
+        updates: {
+          supplementData: {
+            ...sd,
+            phantomSignal: { ...ps, hackLibrary: [...(ps.hackLibrary || []), hack] },
+          },
+        },
+        message: `Hack "${hack.name}" adicionado à Biblioteca de hacks.`,
       };
     }
   }
