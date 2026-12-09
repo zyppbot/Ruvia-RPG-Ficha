@@ -1129,10 +1129,19 @@ export default function App() {
     return i < (activeCharacter.soulTestsUsed || 0);
   };
 
+  const soulTestsCount = useMemo(() => {
+    const adj = activeCharacter.soulTestsAdjustment || 0;
+    if (activeCharacter.supplement === 'modulo-basico') {
+      return Math.max(0, 3 + Math.ceil((effectiveAttributes.vigor || 0) / 2) + adj);
+    }
+    const survivalBonus = currentSkills.find(s => s.name === 'Sobrevivência')?.bonus || 0;
+    return Math.max(0, 3 + survivalBonus + adj);
+  }, [activeCharacter.supplement, activeCharacter.soulTestsAdjustment, effectiveAttributes.vigor, currentSkills]);
+
   const toggleSoulTest = (i: number) => {
     const isCurrentlyUsed = isTestUsed(i);
     const nextUsed = !isCurrentlyUsed;
-    const length = Math.max(0, 3 + (currentSkills.find(s => s.name === 'Sobrevivência')?.bonus || 0) + activeCharacter.soulTestsAdjustment);
+    const length = soulTestsCount;
     const newStateMap = { ...(activeCharacter.soulTestsState || {}) };
     for (let idx = 0; idx < length; idx++) {
       if (newStateMap[idx] === undefined) {
@@ -2753,7 +2762,7 @@ export default function App() {
                 {/* Divisor Visual */}
                 <div className="w-[1px] h-6 bg-white/10 mx-1"></div>
 
-                {Array.from({ length: Math.max(0, 3 + (currentSkills.find(s => s.name === 'Sobrevivência')?.bonus || 0) + activeCharacter.soulTestsAdjustment) }).map((_, i) => {
+                {Array.from({ length: soulTestsCount }).map((_, i) => {
                   const isCurrentlyUsed = isTestUsed(i);
                   return (
                     <button
