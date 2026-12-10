@@ -38,6 +38,21 @@ const SUPPLEMENT_DOT: Record<string, string> = {
   nave: 'bg-sky-300',
 };
 
+export function reorderItemIds(
+  ids: string[],
+  fromId: string,
+  toId: string,
+  position: 'before' | 'after'
+): string[] {
+  if (fromId === toId) return ids;
+  if (!ids.includes(fromId) || !ids.includes(toId)) return ids;
+  const remaining = ids.filter(id => id !== fromId);
+  const targetIdx = remaining.indexOf(toId);
+  const insertIdx = position === 'after' ? targetIdx + 1 : targetIdx;
+  remaining.splice(insertIdx, 0, fromId);
+  return remaining;
+}
+
 export function SheetTabsBar({
   tabs,
   activeTabId,
@@ -45,6 +60,7 @@ export function SheetTabsBar({
   onSelectHome,
   onSelectTab,
   onCloseTab,
+  onReorderTabs,
 }: {
   tabs: OpenSheetTab[];
   activeTabId: string | null;
@@ -52,7 +68,14 @@ export function SheetTabsBar({
   onSelectHome: () => void;
   onSelectTab: (id: string) => void;
   onCloseTab: (id: string) => void;
+  onReorderTabs: (fromId: string, toId: string, position: 'before' | 'after') => void;
 }) {
+  const [draggingTabId, setDraggingTabId] = useState<string | null>(null);
+  const [dropIndicator, setDropIndicator] = useState<{
+    tabId: string;
+    position: 'before' | 'after';
+  } | null>(null);
+
   if (tabs.length === 0) return null;
 
   return (
@@ -78,15 +101,73 @@ export function SheetTabsBar({
       {tabs.map(tab => {
         const isActive = !isListView && activeTabId === tab.id;
         const dotColor = SUPPLEMENT_DOT[tab.supplement] || 'bg-amber-400';
+        const isDragging = draggingTabId === tab.id;
+        const indicatorPos = dropIndicator?.tabId === tab.id ? dropIndicator.position : null;
         return (
           <div
             key={tab.id}
-            className={`group flex max-w-[220px] shrink-0 items-center gap-1 rounded-sm border transition-colors ${
+            draggable
+            onDragStart={event => {
+              setDraggingTabId(tab.id);
+              event.dataTransfer.setData('text/ruvia-tab-id', tab.id);
+              event.dataTransfer.setData('text/plain', tab.id);
+              event.dataTransfer.effectAllowed = 'move';
+            }}
+            onDragOver={event => {
+              const fromId = draggingTabId || event.dataTransfer.getData('text/ruvia-tab-id');
+              if (!fromId && !event.dataTransfer.types.includes('text/ruvia-tab-id')) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = 'move';
+              if (fromId === tab.id) {
+                setDropIndicator(null);
+                return;
+              }
+              const rect = event.currentTarget.getBoundingClientRect();
+              const position: 'before' | 'after' =
+                event.clientX < rect.left + rect.width / 2 ? 'before' : 'after';
+              setDropIndicator(prev =>
+                prev && prev.tabId === tab.id && prev.position === position
+                  ? prev
+                  : { tabId: tab.id, position }
+              );
+            }}
+            onDragLeave={event => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setDropIndicator(prev => (prev?.tabId === tab.id ? null : prev));
+              }
+            }}
+            onDrop={event => {
+              event.preventDefault();
+              const fromId = draggingTabId || event.dataTransfer.getData('text/ruvia-tab-id');
+              const rect = event.currentTarget.getBoundingClientRect();
+              const position: 'before' | 'after' =
+                event.clientX < rect.left + rect.width / 2 ? 'before' : 'after';
+              if (fromId && fromId !== tab.id) {
+                onReorderTabs(fromId, tab.id, position);
+              }
+              setDraggingTabId(null);
+              setDropIndicator(null);
+            }}
+            onDragEnd={() => {
+              setDraggingTabId(null);
+              setDropIndicator(null);
+            }}
+            className={`group relative flex max-w-[220px] shrink-0 cursor-grab items-center gap-1 rounded-sm border transition-colors active:cursor-grabbing ${
+              isDragging ? 'opacity-45' : ''
+            } ${
               isActive
                 ? 'border-amber-400/60 bg-white/15 text-white'
                 : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:bg-white/[0.08]'
             }`}
           >
+            {indicatorPos && (
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0 bottom-0 z-10 w-0.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] ${
+                  indicatorPos === 'before' ? '-left-[3px]' : '-right-[3px]'
+                }`}
+              />
+            )}
             <button
               type="button"
               onClick={() => onSelectTab(tab.id)}
@@ -96,7 +177,7 @@ export function SheetTabsBar({
                   onCloseTab(tab.id);
                 }
               }}
-              className="flex min-w-0 flex-1 items-center gap-2 py-1 pl-2.5 pr-1 text-left font-semibold"
+              className="flex min-w-0 flex-1 cursor-grab items-center gap-2 py-1 pl-2.5 pr-1 text-left font-semibold active:cursor-grabbing"
               title={tab.label}
             >
               <span className={`size-2 shrink-0 rounded-full ${dotColor}`} aria-hidden="true" />

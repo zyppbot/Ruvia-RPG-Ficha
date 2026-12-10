@@ -79,7 +79,7 @@ import NovaVehiclesPanel from './NovaVehiclesPanel';
 import PortadoresSheetEditor from './PortadoresSheetEditor';
 import { OficinaCodeBar, CopyOrvCodeButton } from './OficinaCodeBar';
 import { encodeAbilityToOrvCode, encodeInventoryItemToOrvCode } from './oficinaBridge';
-import { SheetTabsBar, CardContextMenu, type OpenSheetTab } from './SheetTabsBar';
+import { SheetTabsBar, CardContextMenu, reorderItemIds, type OpenSheetTab } from './SheetTabsBar';
 import { ShareLinkDialog } from './ShareLinkDialog';
 import {
   CLIENT_ID,
@@ -158,6 +158,23 @@ function normalizeCharacterSheet(char: Partial<CharacterSheet>, fallbackId?: str
 interface CharacterFolder {
   id: string;
   name: string;
+  characterOrder?: string[];
+}
+
+function sortCharactersForFolder(
+  list: CharacterSheet[],
+  folder?: CharacterFolder
+): CharacterSheet[] {
+  if (!folder?.characterOrder?.length) return list;
+  const orderIndex = new Map(folder.characterOrder.map((id, idx) => [id, idx]));
+  return [...list].sort((a, b) => {
+    const ia = orderIndex.get(a.id);
+    const ib = orderIndex.get(b.id);
+    if (ia != null && ib != null) return ia - ib;
+    if (ia != null) return -1;
+    if (ib != null) return 1;
+    return 0;
+  });
 }
 
 type CharacterLevel = number | 'none';
@@ -284,6 +301,12 @@ export default function App() {
     }
   });
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; character: CharacterSheet } | null>(null);
+  const [draggingCardId, setDraggingCardId] = useState<string | null>(null);
+  const [cardDropTarget, setCardDropTarget] = useState<{
+    charId: string;
+    position: 'before' | 'after';
+  } | null>(null);
+  const [folderDropTarget, setFolderDropTarget] = useState<string | null>(null);
   const [newCharacterMenuOpen, setNewCharacterMenuOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [pendingImport, setPendingImport] = useState<CharacterSheet[] | null>(null);
@@ -599,6 +622,42 @@ export default function App() {
         setView('list');
       }
     }
+  };
+
+  const reorderSheetTabs = (fromId: string, toId: string, position: 'before' | 'after') => {
+    setOpenTabIds(prev => reorderItemIds(prev, fromId, toId, position));
+  };
+
+  const reorderCharactersInView = (fromId: string, toId: string, position: 'before' | 'after') => {
+    if (fromId === toId) return;
+    if (activeFolderFilter !== 'all' && activeFolderFilter !== 'unfiled') {
+      const folder = foldersRef.current.find(f => f.id === activeFolderFilter);
+      if (!folder) return;
+      const folderMembers = sortCharactersForFolder(
+        charactersRef.current.filter(c => getCharacterFolderIds(c).includes(folder.id)),
+        folder
+      );
+      const nextOrder = reorderItemIds(
+        folderMembers.map(c => c.id),
+        fromId,
+        toId,
+        position
+      );
+      setFolders(prev =>
+        prev.map(f => (f.id === folder.id ? { ...f, characterOrder: nextOrder } : f))
+      );
+      return;
+    }
+    setCharacters(prev => {
+      const nextIds = reorderItemIds(
+        prev.map(c => c.id),
+        fromId,
+        toId,
+        position
+      );
+      const byId = new Map(prev.map(c => [c.id, c]));
+      return nextIds.map(id => byId.get(id)!).filter(Boolean);
+    });
   };
 
   const isGuestActive = Boolean(activeId && activeId.startsWith('shared:'));
@@ -1584,12 +1643,22 @@ export default function App() {
 
   const validFolderIds = useMemo(() => new Set(folders.map(folder => folder.id)), [folders]);
 
-  const visibleCharacters = characters.filter(character => {
+  const activeFolderObj =
+    activeFolderFilter !== 'all' && activeFolderFilter !== 'unfiled'
+      ? folders.find(folder => folder.id === activeFolderFilter)
+      : undefined;
+
+  const folderFilteredCharacters = characters.filter(character => {
     const charFolders = getCharacterFolderIds(character).filter(id => validFolderIds.has(id));
     if (activeFolderFilter === 'all') return true;
     if (activeFolderFilter === 'unfiled') return charFolders.length === 0;
     return charFolders.includes(activeFolderFilter);
-  }).filter(character =>
+  });
+
+  const visibleCharacters = sortCharactersForFolder(
+    folderFilteredCharacters,
+    activeFolderObj
+  ).filter(character =>
     selectedSupplements.length === 0 || selectedSupplements.includes(character.supplement || 'modulo-basico')
   ).filter(character =>
     selectedLevels.length === 0 || selectedLevels.includes(getCharacterLevel(character))
@@ -1672,6 +1741,7 @@ export default function App() {
       }}
       onSelectTab={id => openCharacterInTab(id, true)}
       onCloseTab={closeSheetTab}
+      onReorderTabs={reorderSheetTabs}
     />
   );
 
@@ -1919,36 +1989,63 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveFolderFilter('unfiled')}
-              onDragOver={event => event.preventDefault()}
+              onDragOver={event => {
+                event.preventDefault();
+                setFolderDropTarget('unfiled');
+              }}
+              onDragLeave={() => setFolderDropTarget(prev => (prev === 'unfiled' ? null : prev))}
               onDrop={event => {
                 event.preventDefault();
-                const characterId = event.dataTransfer.getData('text/character-id');
+                const characterId = draggingCardId || event.dataTransfer.getData('text/character-id');
                 if (characterId) clearCharacterFolders(characterId);
+                setDraggingCardId(null);
+                setCardDropTarget(null);
+                setFolderDropTarget(null);
               }}
-              className={`rounded-sm border px-3 py-1.5 text-xs uppercase ${activeFolderFilter === 'unfiled' ? 'border-ruvia-accent bg-ruvia-accent/10 text-ruvia-accent' : 'border-white/10 text-white/60'}`}
+              className={`rounded-sm border px-3 py-1.5 text-xs uppercase transition-colors ${
+                folderDropTarget === 'unfiled'
+                  ? 'border-amber-400 bg-amber-400/20 text-amber-200'
+                  : activeFolderFilter === 'unfiled'
+                    ? 'border-ruvia-accent bg-ruvia-accent/10 text-ruvia-accent'
+                    : 'border-white/10 text-white/60'
+              }`}
             >
               Sem pasta ({characters.filter(character => getCharacterFolderIds(character).filter(id => validFolderIds.has(id)).length === 0).length})
             </button>
             {folders.map(folder => {
               const isSharedSpecial = folder.id === SHARED_FOLDER_ID || folder.name.trim().toLowerCase() === SHARED_FOLDER_NAME.toLowerCase();
               const count = characters.filter(character => getCharacterFolderIds(character).includes(folder.id)).length;
+              const isFolderHovered = folderDropTarget === folder.id;
               return (
                 <div
                   key={folder.id}
-                  className={`flex items-center rounded-sm border ${
-                    activeFolderFilter === folder.id
-                      ? isSharedSpecial
-                        ? 'border-emerald-400 bg-emerald-500/15'
-                        : 'border-ruvia-accent bg-ruvia-accent/10'
-                      : isSharedSpecial
-                        ? 'border-emerald-400/30 bg-emerald-950/20'
-                        : 'border-white/10'
+                  className={`flex items-center rounded-sm border transition-colors ${
+                    isFolderHovered
+                      ? 'border-amber-400 bg-amber-400/20'
+                      : activeFolderFilter === folder.id
+                        ? isSharedSpecial
+                          ? 'border-emerald-400 bg-emerald-500/15'
+                          : 'border-ruvia-accent bg-ruvia-accent/10'
+                        : isSharedSpecial
+                          ? 'border-emerald-400/30 bg-emerald-950/20'
+                          : 'border-white/10'
                   }`}
-                  onDragOver={event => event.preventDefault()}
+                  onDragOver={event => {
+                    event.preventDefault();
+                    setFolderDropTarget(folder.id);
+                  }}
+                  onDragLeave={event => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      setFolderDropTarget(prev => (prev === folder.id ? null : prev));
+                    }
+                  }}
                   onDrop={event => {
                     event.preventDefault();
-                    const characterId = event.dataTransfer.getData('text/character-id');
+                    const characterId = draggingCardId || event.dataTransfer.getData('text/character-id');
                     if (characterId) addCharacterToFolder(characterId, folder.id);
+                    setDraggingCardId(null);
+                    setCardDropTarget(null);
+                    setFolderDropTarget(null);
                   }}
                 >
                   <button
@@ -1972,7 +2069,7 @@ export default function App() {
               );
             })}
           </div>
-          <p className="mt-2 text-[10px] text-white/40">Arraste uma ficha para uma pasta ou clique com o botão direito em qualquer card para abrir em nova guia, mover/remover pastas, compartilhar ao vivo ou excluir.</p>
+          <p className="mt-2 text-[10px] text-white/40">Arraste uma ficha sobre outra para reordenar, arraste para uma pasta para mover, ou clique com o botão direito para mais opções.</p>
         </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1999,26 +2096,91 @@ export default function App() {
             <div className="col-span-full rounded-sm border border-dashed border-ruvia-accent/20 py-12 text-center text-xs uppercase tracking-widest text-white/40">
               Nenhuma ficha corresponde aos filtros atuais.
             </div>
-          ) : visibleCharacters.map(char => (
-            <motion.div
-              layoutId={char.id}
+          ) : visibleCharacters.map(char => {
+            const isDraggingCard = draggingCardId === char.id;
+            const dropPos = cardDropTarget?.charId === char.id ? cardDropTarget.position : null;
+            return (
+            <div
               key={char.id}
               draggable
               onDragStart={event => {
+                setDraggingCardId(char.id);
                 event.dataTransfer.setData('text/character-id', char.id);
+                event.dataTransfer.setData('text/ruvia-card-id', char.id);
                 event.dataTransfer.effectAllowed = 'move';
               }}
-              data-supplement={char.supplement || 'modulo-basico'}
-              onClick={() => {
-                setActiveId(char.id);
-                setView('sheet');
-              }}
-              onContextMenu={event => {
+              onDragOver={event => {
+                const fromId = draggingCardId || event.dataTransfer.getData('text/character-id');
+                if (!fromId && !event.dataTransfer.types.includes('text/character-id')) return;
                 event.preventDefault();
-                setContextMenu({ x: event.clientX, y: event.clientY, character: char });
+                event.dataTransfer.dropEffect = 'move';
+                if (fromId === char.id) {
+                  setCardDropTarget(null);
+                  return;
+                }
+                const rect = event.currentTarget.getBoundingClientRect();
+                const position: 'before' | 'after' =
+                  (event.clientX - rect.left) / Math.max(1, rect.width) +
+                    (event.clientY - rect.top) / Math.max(1, rect.height) <
+                  1
+                    ? 'before'
+                    : 'after';
+                setCardDropTarget(prev =>
+                  prev && prev.charId === char.id && prev.position === position
+                    ? prev
+                    : { charId: char.id, position }
+                );
               }}
-              className={`character-card p-6 rounded-sm cursor-pointer transition-all group ${char.supplement === 'eidos' ? 'relative overflow-hidden' : ''} ${char.kind === 'nave' ? 'bg-[#0b1323] border border-sky-300/30 hover:border-sky-200' : char.supplement === 'portadores-milagres' ? 'border border-[#6fd3a8]/40 bg-gradient-to-r from-[#dcefe4] to-[#163a30] hover:border-[#6fd3a8]' : `${SUPPLEMENT_THEMES[(char.supplement || 'modulo-basico')].card} ${char.supplement === 'eidos' ? 'hover:border-[#b9a7f3]' : char.supplement === 'phantom-signal' ? 'hover:border-[#4be7ff]' : char.supplement === 'infames-condutores' ? 'hover:border-[#aeb5bd]' : char.supplement === 'ad-astra' ? 'hover:border-[#b49ade]' : 'hover:border-ruvia-accent'}`}`}
+              onDragLeave={event => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setCardDropTarget(prev => (prev?.charId === char.id ? null : prev));
+                }
+              }}
+              onDrop={event => {
+                event.preventDefault();
+                const fromId = draggingCardId || event.dataTransfer.getData('text/character-id');
+                const rect = event.currentTarget.getBoundingClientRect();
+                const position: 'before' | 'after' =
+                  (event.clientX - rect.left) / Math.max(1, rect.width) +
+                    (event.clientY - rect.top) / Math.max(1, rect.height) <
+                  1
+                    ? 'before'
+                    : 'after';
+                if (fromId && fromId !== char.id) {
+                  reorderCharactersInView(fromId, char.id, position);
+                }
+                setDraggingCardId(null);
+                setCardDropTarget(null);
+                setFolderDropTarget(null);
+              }}
+              onDragEnd={() => {
+                setDraggingCardId(null);
+                setCardDropTarget(null);
+                setFolderDropTarget(null);
+              }}
+              className={`relative h-full transition-opacity ${isDraggingCard ? 'opacity-45' : ''}`}
             >
+              {dropPos && (
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1 bottom-1 z-20 w-1 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] ${
+                    dropPos === 'before' ? '-left-3' : '-right-3'
+                  }`}
+                />
+              )}
+              <motion.div
+                layoutId={char.id}
+                data-supplement={char.supplement || 'modulo-basico'}
+                onClick={() => {
+                  setActiveId(char.id);
+                  setView('sheet');
+                }}
+                onContextMenu={event => {
+                  event.preventDefault();
+                  setContextMenu({ x: event.clientX, y: event.clientY, character: char });
+                }}
+                className={`character-card h-full p-6 rounded-sm cursor-pointer transition-all group ${char.supplement === 'eidos' ? 'relative overflow-hidden' : ''} ${char.kind === 'nave' ? 'bg-[#0b1323] border border-sky-300/30 hover:border-sky-200' : char.supplement === 'portadores-milagres' ? 'border border-[#6fd3a8]/40 bg-gradient-to-r from-[#dcefe4] to-[#163a30] hover:border-[#6fd3a8]' : `${SUPPLEMENT_THEMES[(char.supplement || 'modulo-basico')].card} ${char.supplement === 'eidos' ? 'hover:border-[#b9a7f3]' : char.supplement === 'phantom-signal' ? 'hover:border-[#4be7ff]' : char.supplement === 'infames-condutores' ? 'hover:border-[#aeb5bd]' : char.supplement === 'ad-astra' ? 'hover:border-[#b49ade]' : 'hover:border-ruvia-accent'}`}`}
+              >
               {char.supplement === 'eidos' && (
                 <div className="eidos-card-sigil" aria-hidden="true">
                   <svg viewBox="0 0 224 224" className="eidos-sigil-rotor">
@@ -2237,8 +2399,10 @@ export default function App() {
                   Ver Ficha <ChevronRight size={12} />
                 </span>
               </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            </div>
+            );
+          })}
         </div>
 
         <footer className="mt-auto pt-10 text-[10px] uppercase tracking-[0.2em] text-ruvia-accent/40 text-center">
