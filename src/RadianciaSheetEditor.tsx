@@ -8,7 +8,6 @@ import {
   Hammer,
   Heart,
   Plus,
-  RotateCcw,
   Share2,
   Shield,
   Trash2,
@@ -47,23 +46,6 @@ import type {
   RadianciaSheetData,
   RadianciaTracoTalento,
 } from './types';
-
-type RadianciaTab =
-  | 'Personagem'
-  | 'Fonte'
-  | 'Essências e Vetores'
-  | 'Traços e Talentos'
-  | 'Fraturas'
-  | 'Inventário';
-
-const TABS: RadianciaTab[] = [
-  'Personagem',
-  'Fonte',
-  'Essências e Vetores',
-  'Traços e Talentos',
-  'Fraturas',
-  'Inventário',
-];
 
 const PATAMARES: RadianciaPatamar[] = ['Leve', 'Intermediário', 'Pesado', 'Poderoso', 'Extremo'];
 const PARTS: RadianciaPart[] = ['Cabeça', 'Torso', 'Pernas', 'Pés', 'Mão', 'Nenhuma'];
@@ -168,7 +150,6 @@ export default function RadianciaSheetEditor({
   onShare: () => void;
   isShared?: boolean;
 }) {
-  const [activeTab, setActiveTab] = useState<RadianciaTab>('Personagem');
   const [customDamageDraft, setCustomDamageDraft] = useState<Record<string, string>>({});
   const [selectedPhysType, setSelectedPhysType] = useState<Record<string, string>>({});
   const [selectedSpecType, setSelectedSpecType] = useState<Record<string, string>>({});
@@ -252,40 +233,6 @@ export default function RadianciaSheetEditor({
         pm: { current: next, max: calc.peMax },
       },
     });
-  };
-
-  const handleFimDeCena = () => {
-    const recover = Math.floor(calc.peMax / 2);
-    const nextPe = Math.min(calc.peMax, calc.peCurrent + recover);
-    setPeCurrent(nextPe);
-  };
-
-  const handleRespiro = () => {
-    const recover = Math.ceil(calc.pvMax / 4);
-    const nextPv = Math.min(calc.pvMax, calc.pvCurrent + recover);
-    updateRadiancia(
-      { respirosUsados: calc.respirosUsados + 1 },
-      {
-        stats: {
-          ...character.stats,
-          pv: { current: nextPv, max: calc.pvMax },
-        },
-      }
-    );
-  };
-
-  const handleFimDoInterludio = () => {
-    updateRadiancia(
-      { respirosUsados: 0 },
-      {
-        stats: {
-          pv: { current: calc.pvMax, max: calc.pvMax },
-          pm: { current: calc.peMax, max: calc.peMax },
-        },
-        soulTestsState: {},
-        soulTestsUsed: 0,
-      }
-    );
   };
 
   const toggleSoulMark = (idx: number) => {
@@ -473,10 +420,10 @@ export default function RadianciaSheetEditor({
             </div>
           </div>
 
-          {/* Vital Bars + Action Buttons + Marcas de Alma */}
+          {/* Vital Bars + Marcas de Alma */}
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* PV + PE Bars */}
-            <div className="flex flex-col gap-3 lg:col-span-7">
+            <div className="flex flex-col gap-3 lg:col-span-8">
               {/* PV Bar (branco frio / alerta vermelho quando 0) */}
               <div className={`rounded-sm border-2 border-[#334155] p-2.5 shadow-[2px_2px_0_#020617] ${isBroken ? 'bg-[#3b121b]' : 'bg-[#131d33]'}`}>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
@@ -579,53 +526,9 @@ export default function RadianciaSheetEditor({
               </div>
             </div>
 
-            {/* Scene/Breath/Interlude Actions + Marcas de Alma */}
-            <div className="flex flex-col justify-between gap-3 lg:col-span-5">
-              <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-3 shadow-[2px_2px_0_#020617]">
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-['Oswald'] text-xs font-bold uppercase tracking-wider text-[#93c5fd]">
-                    Ações de Cena & Crise
-                  </span>
-                  <span
-                    className={`rounded-sm border px-2 py-0.5 text-[11px] font-bold ${
-                      calc.respirosUsados > calc.maxRespiros
-                        ? 'border-[#ef4444] bg-[#3b121b] text-[#fca5a5]'
-                        : 'border-[#334155] bg-[#13203d] text-[#93c5fd]'
-                    }`}
-                  >
-                    Respiros nesta Crise: {calc.respirosUsados} / {calc.maxRespiros}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <button
-                    type="button"
-                    onClick={handleFimDeCena}
-                    title={`Recupera ⌊${calc.peMax} ÷ 2⌋ = ${Math.floor(calc.peMax / 2)} PE`}
-                    className="rounded-sm border-2 border-[#ca8a04]/60 bg-[#2e2408] px-2.5 py-2 text-xs font-bold uppercase text-[#fde047] shadow-[2px_2px_0_#020617] hover:bg-[#3f320c]"
-                  >
-                    Fim de cena (+{Math.floor(calc.peMax / 2)} PE)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleRespiro}
-                    title={`Recupera ⌈${calc.pvMax} ÷ 4⌉ = ${Math.ceil(calc.pvMax / 4)} PV`}
-                    className="rounded-sm border-2 border-[#334155] bg-[#172554] px-2.5 py-2 text-xs font-bold uppercase text-[#93c5fd] shadow-[2px_2px_0_#020617] hover:bg-[#1e3a8a]"
-                  >
-                    Respiro (+{Math.ceil(calc.pvMax / 4)} PV)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleFimDoInterludio}
-                    title="Restaura PV e PE ao máximo, Marcas de Alma e zera Respiros"
-                    className="inline-flex items-center justify-center gap-1 rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2.5 py-2 text-xs font-bold uppercase text-white shadow-[2px_2px_0_#020617] hover:bg-[#2563eb]"
-                  >
-                    <RotateCcw size={12} /> Fim do interlúdio
-                  </button>
-                </div>
-              </div>
-
-              {/* Marcas de Alma + Ícone substituto da estrela */}
-              <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-3 shadow-[2px_2px_0_#020617]">
+            {/* Marcas de Alma + Ícone substituto da estrela */}
+            <div className="flex flex-col lg:col-span-4">
+              <div className="flex flex-1 flex-col justify-between rounded-sm border-2 border-[#334155] bg-[#090e1a] p-3 shadow-[2px_2px_0_#020617]">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-['Oswald'] text-xs font-bold uppercase tracking-wider text-[#93c5fd]">
@@ -680,30 +583,13 @@ export default function RadianciaSheetEditor({
           </div>
         </header>
 
-        {/* Tabs Navigation */}
-        <nav aria-label="Abas da ficha Radiância" className="flex flex-wrap gap-2">
-          {TABS.map(tab => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`rounded-sm border-2 border-[#334155] px-4 py-2 font-['Oswald'] text-sm font-bold uppercase tracking-wider shadow-[2px_2px_0_#020617] transition ${
-                activeTab === tab
-                  ? 'bg-[#1d4ed8] text-white'
-                  : 'bg-[#090e1a] text-[#f1f5f9] hover:bg-[#2e2408]'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </nav>
-
-        {/* Tab 1: Personagem */}
-        {activeTab === 'Personagem' && (
-          <div className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Ficha Unificada: Layout Superior estilo Livro Base */}
+        <div className="flex flex-col gap-5">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Coluna Esquerda (lg:col-span-4): Atributos + Status & Combate */}
+            <aside className="flex min-w-0 flex-col gap-5 lg:col-span-4">
               {/* Atributos (3 colunas: Distribuídos, Fonte, Total) */}
-              <section className={`${PANEL_CLASS} lg:col-span-6`}>
+              <section className={PANEL_CLASS}>
                 <ComicSectionHeader
                   title="Atributos"
                   color="blue"
@@ -792,9 +678,9 @@ export default function RadianciaSheetEditor({
               </section>
 
               {/* Status Derivados + Treino / Esforço / Fratura */}
-              <section className={`${PANEL_CLASS} lg:col-span-6`}>
+              <section className={PANEL_CLASS}>
                 <ComicSectionHeader title="Status & Combate" color="red" />
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-sm border-2 border-[#334155] bg-[#13203d] p-2.5 shadow-[2px_2px_0_#020617]">
                     <div className="flex items-center justify-between text-[10px] font-bold uppercase text-[#93c5fd]">
                       <span>Defesa</span>
@@ -890,7 +776,7 @@ export default function RadianciaSheetEditor({
                 </div>
 
                 {/* Treino, Esforço (+ only) & Fratura fields */}
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
                   <label className={LABEL_CLASS}>
                     <span>PV de treino</span>
                     <input
@@ -946,7 +832,709 @@ export default function RadianciaSheetEditor({
                   Esforço: só Treinar Vitalidade e Treinar Energia cobrem essa perda. Perdas por Fratura: PV −{calc.effectivePvFratura} / PE −{calc.effectivePeFratura}.
                 </p>
               </section>
+            </aside>
+
+            {/* Área Direita (lg:col-span-8): Vetores & Essências (como Domínios & Elementos) + Fonte/Profissão & Notas */}
+            <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 lg:col-span-8">
+              {/* Vetores (acima) & Essências (abaixo) no mesmo posicionamento de Domínios & Elementos */}
+              <section className={`${PANEL_CLASS} flex min-h-full flex-col gap-6`}>
+                {/* Vetores (estilo Domínios do Livro Base) */}
+                <div>
+                  <ComicSectionHeader
+                    title="Vetores"
+                    color="red"
+                    right={
+                      <span className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#94a3b8]">
+                        Teto: {calc.vetorCeil}
+                      </span>
+                    }
+                  />
+                  <div className="space-y-3">
+                    {RADIANCIA_VETORES_META.map(meta => {
+                      const val = data.vetores[meta.key];
+                      const over = val > calc.vetorCeil;
+                      const pct = Math.min(100, Math.max(0, (val / Math.max(1, calc.vetorCeil)) * 100));
+                      return (
+                        <div key={meta.key} className="space-y-1">
+                          <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-tight">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span className="font-['Oswald'] text-sm text-[#93c5fd]">{meta.label}</span>
+                              <SoftBadge
+                                active={over}
+                                text={`>${calc.vetorCeil}`}
+                                hint={`Teto de cada Vetor: ${calc.vetorCeil} (1 + ⌊nível ÷ 8⌋)`}
+                              />
+                            </div>
+                            <input
+                              type="number"
+                              aria-label={`Vetor ${meta.label}`}
+                              value={val}
+                              onChange={e =>
+                                updateRadiancia({
+                                  vetores: { ...data.vetores, [meta.key]: Number(e.target.value) || 0 },
+                                })
+                              }
+                              className={`w-14 rounded-sm border px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold outline-none ${
+                                over ? 'border-[#ef4444] bg-[#2a1117] text-[#fca5a5]' : 'border-[#334155] bg-[#262009] text-[#f1f5f9]'
+                              }`}
+                            />
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full border border-[#334155] bg-[#090e1a]">
+                            <div
+                              className={`h-full transition-all ${over ? 'bg-[#ef4444]' : 'bg-[#3b82f6]'}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <p className="text-[11px] font-medium text-[#94a3b8]">{meta.describe(val)}</p>
+                        </div>
+                      );
+                    })}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#283650] pt-2.5 text-xs font-bold uppercase">
+                      <span
+                        className={`rounded-sm border border-[#334155] px-2 py-0.5 ${
+                          calc.vetorDistributed > calc.vetorAvailable
+                            ? 'bg-[#3b121b] text-[#fca5a5]'
+                            : 'bg-[#facc15] text-[#0f172a]'
+                        }`}
+                      >
+                        Pontos: {calc.vetorDistributed} / {calc.vetorAvailable}
+                      </span>
+                      <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#f1f5f9]">
+                        <span>Treino:</span>
+                        <input
+                          type="number"
+                          value={Number(data.vetorTreino || 0)}
+                          onChange={e => updateRadiancia({ vetorTreino: Number(e.target.value) || 0 })}
+                          className="w-10 bg-transparent text-center font-bold outline-none"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Essências (estilo Elementos abaixo de Domínios) */}
+                <div className="border-t-2 border-[#283650] pt-4">
+                  <ComicSectionHeader
+                    title="Essências"
+                    color="blue"
+                    right={
+                      <button
+                        type="button"
+                        onClick={addEssencia}
+                        className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#facc15] px-2 py-0.5 text-xs font-bold uppercase text-[#0f172a] hover:bg-[#fde047]"
+                      >
+                        <Plus size={12} /> Essência
+                      </button>
+                    }
+                  />
+                  <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                    <span className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[#f1f5f9]">
+                      Essências: {data.essencias.length} / {calc.maxEssencias}
+                    </span>
+                    <SoftBadge
+                      active={data.essencias.length > calc.maxEssencias}
+                      text="Acima"
+                      hint={`Máximo de referência: ${calc.maxEssencias} (2 + ⌊nível ÷ 15⌋)`}
+                    />
+                    <span
+                      className={`rounded-sm border border-[#334155] px-2 py-0.5 ${
+                        calc.essenciaDistributed > calc.essenciaAvailable
+                          ? 'bg-[#3b121b] text-[#fca5a5]'
+                          : 'bg-[#facc15] text-[#0f172a]'
+                      }`}
+                    >
+                      Pontos: {calc.essenciaDistributed} / {calc.essenciaAvailable}
+                    </span>
+                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[#f1f5f9]">
+                      <span>Treino:</span>
+                      <input
+                        type="number"
+                        value={Number(data.essenciaTreino || 0)}
+                        onChange={e => updateRadiancia({ essenciaTreino: Number(e.target.value) || 0 })}
+                        className="w-9 bg-transparent text-center font-bold outline-none"
+                      />
+                    </label>
+                  </div>
+                  <p className="mb-3 text-[11px] font-semibold text-[#94a3b8]">
+                    Teto de cada Essência: <b>{calc.essenciaCeil}</b> (3 + ⌊nível ÷ 4⌋).
+                  </p>
+
+                  {data.essencias.length === 0 ? (
+                    <div className="rounded-sm border-2 border-dashed border-[#475569] p-4 text-center text-xs font-medium text-[#94a3b8]">
+                      Nenhuma Essência cadastrada ainda. Clique em <b>+ Essência</b> acima.
+                    </div>
+                  ) : (
+                    <div className="flex max-h-[680px] flex-col gap-3 overflow-y-auto pr-1">
+                      {data.essencias.map(ess => {
+                        const caps = getEssenciaCaps(ess);
+                        const overCeil = ess.valor > calc.essenciaCeil;
+                        const badRecebidos = ess.recebidos < ess.valor;
+                        const seenTipos = new Set<string>();
+                        const dupTipos = new Set<string>();
+                        for (const t of ess.tipos) {
+                          const k = normalizeTextKey(t);
+                          if (seenTipos.has(k)) dupTipos.add(k);
+                          seenTipos.add(k);
+                        }
+                        const physSel = selectedPhysType[ess.id] ?? RADIANCIA_DAMAGE_PHYSICAL[0];
+                        const specSel = selectedSpecType[ess.id] ?? RADIANCIA_DAMAGE_SPECIAL[0];
+
+                        return (
+                          <div key={ess.id} className={`${SUBPANEL_CLASS} flex flex-col gap-2.5`}>
+                            <div className="flex flex-wrap items-end gap-2">
+                              <label className={`${LABEL_CLASS} min-w-[130px] flex-1`}>
+                                <span>Nome da Essência</span>
+                                <input
+                                  type="text"
+                                  value={ess.nome}
+                                  onChange={e => updateEssencia(ess.id, { nome: e.target.value })}
+                                  className={FIELD_CLASS}
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => removeEssencia(ess.id)}
+                                aria-label="Remover Essência"
+                                className="rounded-sm border-2 border-[#334155] bg-[#3b121b] p-2 text-[#fca5a5] hover:bg-[#5c1927]"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <label className={LABEL_CLASS}>
+                                <span className="flex items-center gap-1">
+                                  Valor
+                                  <SoftBadge
+                                    active={overCeil}
+                                    text={`>${calc.essenciaCeil}`}
+                                    hint={`Teto de cada Essência: ${calc.essenciaCeil}`}
+                                  />
+                                </span>
+                                <input
+                                  type="number"
+                                  value={ess.valor}
+                                  onChange={e => {
+                                    const val = Number(e.target.value) || 0;
+                                    updateEssencia(ess.id, {
+                                      valor: val,
+                                      recebidos: Math.max(ess.recebidos, val),
+                                    });
+                                  }}
+                                  className={FIELD_CLASS}
+                                />
+                              </label>
+                              <label className={LABEL_CLASS}>
+                                <span className="flex items-center gap-1">
+                                  Recebidos
+                                  <SoftBadge
+                                    active={badRecebidos}
+                                    text="< Valor"
+                                    hint="Pontos recebidos normalmente nunca ficam menores que o Valor."
+                                  />
+                                </span>
+                                <input
+                                  type="number"
+                                  value={ess.recebidos}
+                                  onChange={e => updateEssencia(ess.id, { recebidos: Number(e.target.value) || 0 })}
+                                  className={FIELD_CLASS}
+                                />
+                              </label>
+                            </div>
+
+                            {/* Tipos de dano */}
+                            <div className="rounded-sm border border-[#283650] bg-[#0d1526] p-2">
+                              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1">
+                                <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
+                                  Tipos de dano: {ess.tipos.length} / {caps.maxTipos}
+                                </span>
+                                <SoftBadge
+                                  active={ess.tipos.length > caps.maxTipos}
+                                  text="Acima do limite"
+                                  hint={`Limite de referência: ${caps.maxTipos} tipos (mín. 2, sobe a cada 3 pts de Essência).`}
+                                />
+                              </div>
+                              <div className="mb-2 flex flex-wrap gap-1.5">
+                                {ess.tipos.map((tp, idx) => {
+                                  const isDup = dupTipos.has(normalizeTextKey(tp));
+                                  return (
+                                    <span
+                                      key={`${tp}-${idx}`}
+                                      title={isDup ? 'Tipo repetido nesta Essência' : undefined}
+                                      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-bold ${
+                                        isDup
+                                          ? 'border-[#ef4444] bg-[#3b121b] text-[#fca5a5]'
+                                          : 'border-[#334155] bg-[#172554] text-[#93c5fd]'
+                                      }`}
+                                    >
+                                      {isDup && <AlertTriangle size={11} />}
+                                      <span>{tp}</span>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          updateEssencia(ess.id, {
+                                            tipos: ess.tipos.filter((_, ti) => ti !== idx),
+                                          })
+                                        }
+                                        className="ml-0.5 text-[#94a3b8] hover:text-[#f87171]"
+                                      >
+                                        ×
+                                      </button>
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                              <div className="flex flex-col gap-1.5">
+                                <div className="flex gap-1">
+                                  <select
+                                    value={physSel}
+                                    onChange={e => setSelectedPhysType(prev => ({ ...prev, [ess.id]: e.target.value }))}
+                                    className="min-w-0 flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
+                                  >
+                                    {RADIANCIA_DAMAGE_PHYSICAL.map(t => (
+                                      <option key={t} value={t}>
+                                        Físico: {t}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <button
+                                    type="button"
+                                    onClick={() => addDamageType(ess.id, physSel)}
+                                    className="rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2 text-xs font-bold text-white"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                                <div className="flex gap-1">
+                                  <select
+                                    value={specSel}
+                                    onChange={e => setSelectedSpecType(prev => ({ ...prev, [ess.id]: e.target.value }))}
+                                    className="min-w-0 flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
+                                  >
+                                    {RADIANCIA_DAMAGE_SPECIAL.map(t => (
+                                      <option key={t} value={t}>
+                                        Especial: {t}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <button
+                                    type="button"
+                                    onClick={() => addDamageType(ess.id, specSel)}
+                                    className="rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2 text-xs font-bold text-white"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                                <div className="flex gap-1">
+                                  <input
+                                    type="text"
+                                    value={customDamageDraft[ess.id] || ''}
+                                    onChange={e =>
+                                      setCustomDamageDraft(prev => ({ ...prev, [ess.id]: e.target.value }))
+                                    }
+                                    placeholder="Tipo extra personalizado..."
+                                    className="min-w-0 flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      addDamageType(ess.id, customDamageDraft[ess.id] || '');
+                                      setCustomDamageDraft(prev => ({ ...prev, [ess.id]: '' }));
+                                    }}
+                                    className="rounded-sm border-2 border-[#334155] bg-[#facc15] px-2 text-xs font-bold text-[#0f172a]"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Efeitos & Características essenciais */}
+                            <div className="flex flex-col gap-2.5">
+                              {/* Efeitos */}
+                              <div className="rounded-sm border border-[#283650] bg-[#0d1526] p-2">
+                                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+                                  <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
+                                    Efeitos: {ess.efeitos.length} / {caps.maxEfeitos}
+                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <SoftBadge
+                                      active={ess.efeitos.length > caps.maxEfeitos}
+                                      text="Acima"
+                                      hint={`Máximo de referência: ${caps.maxEfeitos} efeitos.`}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateEssencia(ess.id, {
+                                          efeitos: [
+                                            ...ess.efeitos,
+                                            { id: newId(), nome: '', patamar: 'Leve' },
+                                          ],
+                                        })
+                                      }
+                                      className="rounded-sm border border-[#334155] bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold uppercase text-white"
+                                    >
+                                      + Efeito
+                                    </button>
+                                  </div>
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                  {ess.efeitos.map(ef => {
+                                    const reqVal = PATAMAR_REQUISITO[ef.patamar] || 1;
+                                    const inactive = reqVal > ess.valor;
+                                    return (
+                                      <div
+                                        key={ef.id}
+                                        className={`flex flex-wrap items-center gap-1.5 rounded-sm border p-1.5 ${
+                                          inactive ? 'border-[#ef4444]/60 bg-[#2a1117]' : 'border-[#283650] bg-[#090e1a]'
+                                        }`}
+                                      >
+                                        <input
+                                          type="text"
+                                          placeholder="Nome do efeito"
+                                          value={ef.nome}
+                                          onChange={e =>
+                                            updateEssencia(ess.id, {
+                                              efeitos: ess.efeitos.map(x =>
+                                                x.id === ef.id ? { ...x, nome: e.target.value } : x
+                                              ),
+                                            })
+                                          }
+                                          className="min-w-[100px] flex-1 rounded border border-[#475569] bg-[#090e1a] px-2 py-0.5 text-xs font-semibold"
+                                        />
+                                        <select
+                                          value={ef.patamar}
+                                          onChange={e =>
+                                            updateEssencia(ess.id, {
+                                              efeitos: ess.efeitos.map(x =>
+                                                x.id === ef.id
+                                                  ? { ...x, patamar: e.target.value as RadianciaPatamar }
+                                                  : x
+                                              ),
+                                            })
+                                          }
+                                          className="rounded border border-[#475569] bg-[#090e1a] px-1.5 py-0.5 text-xs font-semibold"
+                                        >
+                                          {PATAMARES.map(pt => (
+                                            <option key={pt} value={pt}>
+                                              {pt} (req. {PATAMAR_REQUISITO[pt]})
+                                            </option>
+                                          ))}
+                                        </select>
+                                        <SoftBadge
+                                          active={inactive}
+                                          text="Inativo"
+                                          hint={`Patamar ${ef.patamar} pede Essência ${reqVal} (atual: ${ess.valor}).`}
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            updateEssencia(ess.id, {
+                                              efeitos: ess.efeitos.filter(x => x.id !== ef.id),
+                                            })
+                                          }
+                                          className="text-xs font-bold text-[#94a3b8] hover:text-[#f87171]"
+                                        >
+                                          ×
+                                        </button>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              {/* Características essenciais */}
+                              <div className="rounded-sm border border-[#283650] bg-[#0d1526] p-2">
+                                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+                                  <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
+                                    Características: {ess.caracteristicas.length} / {caps.maxCaracteristicas}
+                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <SoftBadge
+                                      active={ess.caracteristicas.length > caps.maxCaracteristicas}
+                                      text="Acima"
+                                      hint={`Máximo de referência: ${caps.maxCaracteristicas} características.`}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateEssencia(ess.id, {
+                                          caracteristicas: [
+                                            ...ess.caracteristicas,
+                                            {
+                                              id: newId(),
+                                              nome: '',
+                                              tipo: 'Passiva',
+                                              requisito: 1,
+                                              peCost: 0,
+                                              descricao: '',
+                                            },
+                                          ],
+                                        })
+                                      }
+                                      className="rounded-sm border border-[#334155] bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold uppercase text-white"
+                                    >
+                                      + Característica
+                                    </button>
+                                  </div>
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                  {ess.caracteristicas.map(car => {
+                                    const inactive = Number(car.requisito || 0) > ess.valor;
+                                    return (
+                                      <div
+                                        key={car.id}
+                                        className={`flex flex-col gap-1.5 rounded-sm border p-2 ${
+                                          inactive ? 'border-[#ef4444]/60 bg-[#2a1117]' : 'border-[#283650] bg-[#090e1a]'
+                                        }`}
+                                      >
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                          <input
+                                            type="text"
+                                            placeholder="Nome"
+                                            value={car.nome}
+                                            onChange={e =>
+                                              updateEssencia(ess.id, {
+                                                caracteristicas: ess.caracteristicas.map(x =>
+                                                  x.id === car.id ? { ...x, nome: e.target.value } : x
+                                                ),
+                                              })
+                                            }
+                                            className="min-w-[100px] flex-1 rounded border border-[#475569] bg-[#090e1a] px-2 py-0.5 text-xs font-bold"
+                                          />
+                                          <select
+                                            value={car.tipo}
+                                            onChange={e =>
+                                              updateEssencia(ess.id, {
+                                                caracteristicas: ess.caracteristicas.map(x =>
+                                                  x.id === car.id
+                                                    ? { ...x, tipo: e.target.value as 'Passiva' | 'Ativa' }
+                                                    : x
+                                                ),
+                                              })
+                                            }
+                                            className="rounded border border-[#475569] bg-[#090e1a] px-1.5 py-0.5 text-xs font-semibold"
+                                          >
+                                            <option value="Passiva">Passiva</option>
+                                            <option value="Ativa">Ativa</option>
+                                          </select>
+                                          <label className="inline-flex items-center gap-1 text-[10px] font-bold">
+                                            <span>Req:</span>
+                                            <input
+                                              type="number"
+                                              value={car.requisito}
+                                              onChange={e =>
+                                                updateEssencia(ess.id, {
+                                                  caracteristicas: ess.caracteristicas.map(x =>
+                                                    x.id === car.id
+                                                      ? { ...x, requisito: Number(e.target.value) || 0 }
+                                                      : x
+                                                  ),
+                                                })
+                                              }
+                                              className="w-11 rounded border border-[#475569] bg-[#090e1a] px-1 py-0.5 text-center"
+                                            />
+                                          </label>
+                                          {car.tipo === 'Ativa' && (
+                                            <label className="inline-flex items-center gap-1 text-[10px] font-bold">
+                                              <span>PE:</span>
+                                              <input
+                                                type="number"
+                                                value={car.peCost}
+                                                onChange={e =>
+                                                  updateEssencia(ess.id, {
+                                                    caracteristicas: ess.caracteristicas.map(x =>
+                                                      x.id === car.id
+                                                        ? { ...x, peCost: Number(e.target.value) || 0 }
+                                                        : x
+                                                    ),
+                                                  })
+                                                }
+                                                className="w-11 rounded border border-[#475569] bg-[#090e1a] px-1 py-0.5 text-center"
+                                              />
+                                            </label>
+                                          )}
+                                          <SoftBadge
+                                            active={inactive}
+                                            text="Inativa"
+                                            hint={`Requisito ${car.requisito} está acima do valor da Essência (${ess.valor}).`}
+                                          />
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              updateEssencia(ess.id, {
+                                                caracteristicas: ess.caracteristicas.filter(x => x.id !== car.id),
+                                              })
+                                            }
+                                            className="text-xs font-bold text-[#94a3b8] hover:text-[#f87171]"
+                                          >
+                                            ×
+                                          </button>
+                                        </div>
+                                        <textarea
+                                          rows={2}
+                                          placeholder="Descrição"
+                                          value={car.descricao}
+                                          onChange={e =>
+                                            updateEssencia(ess.id, {
+                                              caracteristicas: ess.caracteristicas.map(x =>
+                                                x.id === car.id ? { ...x, descricao: e.target.value } : x
+                                              ),
+                                            })
+                                          }
+                                          className="w-full rounded border border-[#283650] bg-[#090e1a] px-2 py-1 text-xs"
+                                        />
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {/* Coluna Direita (estilo Origem & Notas Pessoais do Livro Base): Fonte, Profissão & Notas */}
+              <div className="flex min-w-0 flex-col gap-5">
+                <section className={PANEL_CLASS}>
+                  <ComicSectionHeader title="Fonte & Profissão" color="gold" />
+                  <div className="flex flex-col gap-3">
+                    <label className={LABEL_CLASS}>
+                      <span>Fonte de Poderes</span>
+                      <select
+                        value={data.fonte}
+                        onChange={e => handleFonteChange(e.target.value)}
+                        className={FIELD_CLASS}
+                      >
+                        {RADIANCIA_FONTES.map(f => (
+                          <option key={f.name} value={f.name}>
+                            {f.name} ({f.pvBase} / {f.peBase} / {f.skBase})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    {data.fonte === 'Inato' && (
+                      <label className={LABEL_CLASS}>
+                        <span>+1 Atributo à escolha (Inato)</span>
+                        <select
+                          value={data.inatoChoiceAttr}
+                          onChange={e => updateRadiancia({ inatoChoiceAttr: e.target.value as RadianciaAttrKey })}
+                          className={FIELD_CLASS}
+                        >
+                          {RADIANCIA_ATTRIBUTE_FIELDS.map(a => (
+                            <option key={a.key} value={a.key}>
+                              +1 {a.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    <div className="grid grid-cols-3 gap-2 rounded-sm border-2 border-[#334155] bg-[#13203d] p-2.5 text-center">
+                      <div>
+                        <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base PV</span>
+                        <span className="font-['Oswald'] text-xl font-bold">{calc.fonteObj.pvBase}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base PE</span>
+                        <span className="font-['Oswald'] text-xl font-bold">{calc.fonteObj.peBase}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base Perícia</span>
+                        <span className="font-['Oswald'] text-xl font-bold">{calc.fonteObj.skBase}</span>
+                      </div>
+                    </div>
+
+                    <label className={LABEL_CLASS}>
+                      <span>Habilidade de Fonte</span>
+                      <input
+                        type="text"
+                        value={data.fonteHabilidadeNome}
+                        onChange={e => updateRadiancia({ fonteHabilidadeNome: e.target.value })}
+                        className={FIELD_CLASS}
+                      />
+                    </label>
+                    <label className={LABEL_CLASS}>
+                      <span>Descrição da Habilidade de Fonte</span>
+                      <textarea
+                        rows={3}
+                        value={data.fonteHabilidadeDesc}
+                        onChange={e => updateRadiancia({ fonteHabilidadeDesc: e.target.value })}
+                        placeholder="Anote as regras e efeitos da sua habilidade de Fonte..."
+                        className={FIELD_CLASS}
+                      />
+                    </label>
+
+                    {data.fonte === 'Ressurgido' && (
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border-2 border-[#334155] bg-[#3b121b] px-3 py-2 text-xs font-bold uppercase text-[#fca5a5]">
+                        <input
+                          type="checkbox"
+                          checked={data.jaMorriUsada}
+                          onChange={e => updateRadiancia({ jaMorriUsada: e.target.checked })}
+                          className="size-4 accent-[#dc2626]"
+                        />
+                        <span>Já Morri Uma Vez usada</span>
+                      </label>
+                    )}
+
+                    <div className="border-t-2 border-[#283650] pt-3">
+                      <label className={LABEL_CLASS}>
+                        <span>Profissão</span>
+                        <select
+                          value={data.profissao}
+                          onChange={e => handleProfissaoChange(e.target.value)}
+                          className={FIELD_CLASS}
+                        >
+                          {RADIANCIA_PROFISSOES.map(p => (
+                            <option key={p.name} value={p.name}>
+                              {p.name} (${p.renda} · {p.skills.length ? p.skills.join(', ') : '+2 PT livres'})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className={`${LABEL_CLASS} mt-2.5`}>
+                        <span>Renda por Interlúdio ($ dólares)</span>
+                        <div className="flex items-center gap-2">
+                          <DollarSign size={16} className="shrink-0 text-emerald-400" />
+                          <input
+                            type="number"
+                            value={data.renda}
+                            onChange={e => updateRadiancia({ renda: Number(e.target.value) || 0 })}
+                            className={FIELD_CLASS}
+                          />
+                        </div>
+                      </label>
+                      <div className={`${SUBPANEL_CLASS} mt-2.5`}>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#93c5fd]">
+                          Bônus da Profissão
+                        </span>
+                        <p className="mt-1 text-xs font-semibold text-[#f1f5f9]">
+                          {calc.profObj && calc.profObj.skills.length > 0
+                            ? `+1 automático em ${calc.profObj.skills.join(' e ')} (fora do limite de PT).`
+                            : '+2 PT livres adicionados automaticamente ao total de PT disponíveis.'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section className={`${PANEL_CLASS} flex flex-1 flex-col`}>
+                  <ComicSectionHeader title="Notas Pessoais" color="blue" />
+                  <textarea
+                    value={character.notes || ''}
+                    onChange={e => onChange({ notes: e.target.value })}
+                    placeholder="Suas anotações, contatos, crises e objetivos..."
+                    className={`${FIELD_CLASS} min-h-[180px] flex-1 resize-y`}
+                  />
+                </section>
+              </div>
             </div>
+          </div>
 
             {/* Perícias (39 skills) */}
             <section className={PANEL_CLASS}>
@@ -1047,706 +1635,8 @@ export default function RadianciaSheetEditor({
                 </div>
               </div>
             </section>
-          </div>
-        )}
 
-        {/* Tab 2: Fonte & Profissão */}
-        {activeTab === 'Fonte' && (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <section className={`${PANEL_CLASS} lg:col-span-7`}>
-              <ComicSectionHeader title="Fonte de Poderes" color="blue" />
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className={LABEL_CLASS}>
-                  <span>Fonte</span>
-                  <select
-                    value={data.fonte}
-                    onChange={e => handleFonteChange(e.target.value)}
-                    className={FIELD_CLASS}
-                  >
-                    {RADIANCIA_FONTES.map(f => (
-                      <option key={f.name} value={f.name}>
-                        {f.name} ({f.pvBase} / {f.peBase} / {f.skBase})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                {data.fonte === 'Inato' && (
-                  <label className={LABEL_CLASS}>
-                    <span>+1 Atributo à escolha (Inato)</span>
-                    <select
-                      value={data.inatoChoiceAttr}
-                      onChange={e => updateRadiancia({ inatoChoiceAttr: e.target.value as RadianciaAttrKey })}
-                      className={FIELD_CLASS}
-                    >
-                      {RADIANCIA_ATTRIBUTE_FIELDS.map(a => (
-                        <option key={a.key} value={a.key}>
-                          +1 {a.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-              </div>
-
-              <div className="mt-3 grid grid-cols-3 gap-2 rounded-sm border-2 border-[#334155] bg-[#13203d] p-3 text-center">
-                <div>
-                  <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base PV</span>
-                  <span className="font-['Oswald'] text-2xl font-bold">{calc.fonteObj.pvBase}</span>
-                </div>
-                <div>
-                  <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base PE</span>
-                  <span className="font-['Oswald'] text-2xl font-bold">{calc.fonteObj.peBase}</span>
-                </div>
-                <div>
-                  <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base Perícia</span>
-                  <span className="font-['Oswald'] text-2xl font-bold">{calc.fonteObj.skBase}</span>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-col gap-3">
-                <label className={LABEL_CLASS}>
-                  <span>Habilidade de Fonte</span>
-                  <input
-                    type="text"
-                    value={data.fonteHabilidadeNome}
-                    onChange={e => updateRadiancia({ fonteHabilidadeNome: e.target.value })}
-                    className={FIELD_CLASS}
-                  />
-                </label>
-                <label className={LABEL_CLASS}>
-                  <span>Descrição da Habilidade de Fonte</span>
-                  <textarea
-                    rows={4}
-                    value={data.fonteHabilidadeDesc}
-                    onChange={e => updateRadiancia({ fonteHabilidadeDesc: e.target.value })}
-                    placeholder="Anote as regras e efeitos da sua habilidade de Fonte..."
-                    className={FIELD_CLASS}
-                  />
-                </label>
-
-                {data.fonte === 'Ressurgido' && (
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border-2 border-[#334155] bg-[#3b121b] px-3 py-2 text-xs font-bold uppercase text-[#fca5a5]">
-                    <input
-                      type="checkbox"
-                      checked={data.jaMorriUsada}
-                      onChange={e => updateRadiancia({ jaMorriUsada: e.target.checked })}
-                      className="size-4 accent-[#dc2626]"
-                    />
-                    <span>Já Morri Uma Vez usada</span>
-                  </label>
-                )}
-              </div>
-            </section>
-
-            <section className={`${PANEL_CLASS} lg:col-span-5`}>
-              <ComicSectionHeader title="Profissão & Renda" color="gold" />
-              <div className="flex flex-col gap-3">
-                <label className={LABEL_CLASS}>
-                  <span>Profissão</span>
-                  <select
-                    value={data.profissao}
-                    onChange={e => handleProfissaoChange(e.target.value)}
-                    className={FIELD_CLASS}
-                  >
-                    {RADIANCIA_PROFISSOES.map(p => (
-                      <option key={p.name} value={p.name}>
-                        {p.name} (${p.renda} · {p.skills.length ? p.skills.join(', ') : '+2 PT livres'})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className={LABEL_CLASS}>
-                  <span>Renda por Interlúdio ($ dólares)</span>
-                  <div className="flex items-center gap-2">
-                    <DollarSign size={16} className="shrink-0 text-emerald-400" />
-                    <input
-                      type="number"
-                      value={data.renda}
-                      onChange={e => updateRadiancia({ renda: Number(e.target.value) || 0 })}
-                      className={FIELD_CLASS}
-                    />
-                  </div>
-                </label>
-
-                <div className={SUBPANEL_CLASS}>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#93c5fd]">
-                    Bônus da Profissão
-                  </span>
-                  <p className="mt-1 text-sm font-semibold text-[#f1f5f9]">
-                    {calc.profObj && calc.profObj.skills.length > 0
-                      ? `+1 automático em ${calc.profObj.skills.join(' e ')} (fora do limite de PT).`
-                      : '+2 PT livres adicionados automaticamente ao total de PT disponíveis.'}
-                  </p>
-                </div>
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* Tab 3: Essências e Vetores */}
-        {activeTab === 'Essências e Vetores' && (
-          <div className="flex flex-col gap-5">
-            {/* Essências */}
-            <section className={PANEL_CLASS}>
-              <ComicSectionHeader
-                title="Essências"
-                color="blue"
-                right={
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 font-bold text-[#f1f5f9]">
-                      Essências: {data.essencias.length} / {calc.maxEssencias}
-                    </span>
-                    <SoftBadge
-                      active={data.essencias.length > calc.maxEssencias}
-                      text="Acima"
-                      hint={`Máximo de referência: ${calc.maxEssencias} (2 + ⌊nível ÷ 15⌋)`}
-                    />
-                    <span
-                      className={`rounded-sm border border-[#334155] px-2 py-0.5 font-bold ${
-                        calc.essenciaDistributed > calc.essenciaAvailable
-                          ? 'bg-[#3b121b] text-[#fca5a5]'
-                          : 'bg-[#facc15] text-[#0f172a]'
-                      }`}
-                    >
-                      Pontos de Essência: {calc.essenciaDistributed} / {calc.essenciaAvailable}
-                    </span>
-                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#f1f5f9]">
-                      <span>Treino:</span>
-                      <input
-                        type="number"
-                        value={Number(data.essenciaTreino || 0)}
-                        onChange={e => updateRadiancia({ essenciaTreino: Number(e.target.value) || 0 })}
-                        className="w-10 bg-transparent text-center font-bold outline-none"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={addEssencia}
-                      className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#facc15] px-2.5 py-1 text-xs font-bold uppercase text-[#0f172a] hover:bg-[#fde047]"
-                    >
-                      <Plus size={13} /> Essência
-                    </button>
-                  </div>
-                }
-              />
-              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">
-                Teto de cada Essência: <b>{calc.essenciaCeil}</b> (3 + ⌊nível ÷ 4⌋).
-              </p>
-
-              {data.essencias.length === 0 ? (
-                <div className="rounded-sm border-2 border-dashed border-[#475569] p-6 text-center text-sm font-medium text-[#94a3b8]">
-                  Nenhuma Essência cadastrada ainda. Clique em <b>+ Essência</b> acima.
-                </div>
-              ) : (
-                <div className="flex flex-col gap-4">
-                  {data.essencias.map(ess => {
-                    const caps = getEssenciaCaps(ess);
-                    const overCeil = ess.valor > calc.essenciaCeil;
-                    const badRecebidos = ess.recebidos < ess.valor;
-                    const seenTipos = new Set<string>();
-                    const dupTipos = new Set<string>();
-                    for (const t of ess.tipos) {
-                      const k = normalizeTextKey(t);
-                      if (seenTipos.has(k)) dupTipos.add(k);
-                      seenTipos.add(k);
-                    }
-                    const physSel = selectedPhysType[ess.id] ?? RADIANCIA_DAMAGE_PHYSICAL[0];
-                    const specSel = selectedSpecType[ess.id] ?? RADIANCIA_DAMAGE_SPECIAL[0];
-
-                    return (
-                      <div key={ess.id} className={`${SUBPANEL_CLASS} flex flex-col gap-3`}>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                          <label className={`${LABEL_CLASS} sm:col-span-5`}>
-                            <span>Nome da Essência</span>
-                            <input
-                              type="text"
-                              value={ess.nome}
-                              onChange={e => updateEssencia(ess.id, { nome: e.target.value })}
-                              className={FIELD_CLASS}
-                            />
-                          </label>
-                          <label className={`${LABEL_CLASS} sm:col-span-3`}>
-                            <span className="flex items-center gap-1">
-                              Valor
-                              <SoftBadge
-                                active={overCeil}
-                                text={`>${calc.essenciaCeil}`}
-                                hint={`Teto de cada Essência: ${calc.essenciaCeil}`}
-                              />
-                            </span>
-                            <input
-                              type="number"
-                              value={ess.valor}
-                              onChange={e => {
-                                const val = Number(e.target.value) || 0;
-                                updateEssencia(ess.id, {
-                                  valor: val,
-                                  recebidos: Math.max(ess.recebidos, val),
-                                });
-                              }}
-                              className={FIELD_CLASS}
-                            />
-                          </label>
-                          <label className={`${LABEL_CLASS} sm:col-span-3`}>
-                            <span className="flex items-center gap-1">
-                              Pontos recebidos
-                              <SoftBadge
-                                active={badRecebidos}
-                                text="< Valor"
-                                hint="Pontos recebidos normalmente nunca ficam menores que o Valor."
-                              />
-                            </span>
-                            <input
-                              type="number"
-                              value={ess.recebidos}
-                              onChange={e => updateEssencia(ess.id, { recebidos: Number(e.target.value) || 0 })}
-                              className={FIELD_CLASS}
-                            />
-                          </label>
-                          <div className="flex items-end justify-end sm:col-span-1">
-                            <button
-                              type="button"
-                              onClick={() => removeEssencia(ess.id)}
-                              aria-label="Remover Essência"
-                              className="rounded-sm border-2 border-[#334155] bg-[#3b121b] p-2 text-[#fca5a5] hover:bg-[#5c1927]"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Tipos de dano */}
-                        <div className="rounded-sm border border-[#283650] bg-[#121c33] p-2.5">
-                          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
-                              Tipos de dano: {ess.tipos.length} / {caps.maxTipos}
-                            </span>
-                            <SoftBadge
-                              active={ess.tipos.length > caps.maxTipos}
-                              text="Acima do limite"
-                              hint={`Limite de referência: ${caps.maxTipos} tipos (mín. 2, sobe a cada 3 pts de Essência).`}
-                            />
-                          </div>
-                          <div className="mb-2 flex flex-wrap gap-1.5">
-                            {ess.tipos.map((tp, idx) => {
-                              const isDup = dupTipos.has(normalizeTextKey(tp));
-                              return (
-                                <span
-                                  key={`${tp}-${idx}`}
-                                  title={isDup ? 'Tipo repetido nesta Essência' : undefined}
-                                  className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-bold ${
-                                    isDup
-                                      ? 'border-[#ef4444] bg-[#3b121b] text-[#fca5a5]'
-                                      : 'border-[#334155] bg-[#172554] text-[#93c5fd]'
-                                  }`}
-                                >
-                                  {isDup && <AlertTriangle size={11} />}
-                                  <span>{tp}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateEssencia(ess.id, {
-                                        tipos: ess.tipos.filter((_, ti) => ti !== idx),
-                                      })
-                                    }
-                                    className="ml-0.5 text-[#94a3b8] hover:text-[#f87171]"
-                                  >
-                                    ×
-                                  </button>
-                                </span>
-                              );
-                            })}
-                          </div>
-                          <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-                            <div className="flex gap-1">
-                              <select
-                                value={physSel}
-                                onChange={e => setSelectedPhysType(prev => ({ ...prev, [ess.id]: e.target.value }))}
-                                className="flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
-                              >
-                                {RADIANCIA_DAMAGE_PHYSICAL.map(t => (
-                                  <option key={t} value={t}>
-                                    Físico: {t}
-                                  </option>
-                                ))}
-                              </select>
-                              <button
-                                type="button"
-                                onClick={() => addDamageType(ess.id, physSel)}
-                                className="rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2 text-xs font-bold text-white"
-                              >
-                                +
-                              </button>
-                            </div>
-                            <div className="flex gap-1">
-                              <select
-                                value={specSel}
-                                onChange={e => setSelectedSpecType(prev => ({ ...prev, [ess.id]: e.target.value }))}
-                                className="flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
-                              >
-                                {RADIANCIA_DAMAGE_SPECIAL.map(t => (
-                                  <option key={t} value={t}>
-                                    Especial: {t}
-                                  </option>
-                                ))}
-                              </select>
-                              <button
-                                type="button"
-                                onClick={() => addDamageType(ess.id, specSel)}
-                                className="rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2 text-xs font-bold text-white"
-                              >
-                                +
-                              </button>
-                            </div>
-                            <div className="flex gap-1">
-                              <input
-                                type="text"
-                                value={customDamageDraft[ess.id] || ''}
-                                onChange={e =>
-                                  setCustomDamageDraft(prev => ({ ...prev, [ess.id]: e.target.value }))
-                                }
-                                placeholder="Tipo extra personalizado..."
-                                className="flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  addDamageType(ess.id, customDamageDraft[ess.id] || '');
-                                  setCustomDamageDraft(prev => ({ ...prev, [ess.id]: '' }));
-                                }}
-                                className="rounded-sm border-2 border-[#334155] bg-[#facc15] px-2 text-xs font-bold text-[#0f172a]"
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Efeitos & Características essenciais */}
-                        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                          {/* Efeitos */}
-                          <div className="rounded-sm border border-[#283650] bg-[#121c33] p-2.5">
-                            <div className="mb-2 flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
-                                Efeitos: {ess.efeitos.length} / {caps.maxEfeitos}
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                <SoftBadge
-                                  active={ess.efeitos.length > caps.maxEfeitos}
-                                  text="Acima"
-                                  hint={`Máximo de referência: ${caps.maxEfeitos} efeitos.`}
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateEssencia(ess.id, {
-                                      efeitos: [
-                                        ...ess.efeitos,
-                                        { id: newId(), nome: '', patamar: 'Leve' },
-                                      ],
-                                    })
-                                  }
-                                  className="rounded-sm border border-[#334155] bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold uppercase text-white"
-                                >
-                                  + Efeito
-                                </button>
-                              </div>
-                            </div>
-                            <div className="flex flex-col gap-1.5">
-                              {ess.efeitos.map(ef => {
-                                const reqVal = PATAMAR_REQUISITO[ef.patamar] || 1;
-                                const inactive = reqVal > ess.valor;
-                                return (
-                                  <div
-                                    key={ef.id}
-                                    className={`flex flex-wrap items-center gap-1.5 rounded-sm border p-1.5 ${
-                                      inactive ? 'border-[#ef4444]/60 bg-[#2a1117]' : 'border-[#283650] bg-[#090e1a]'
-                                    }`}
-                                  >
-                                    <input
-                                      type="text"
-                                      placeholder="Nome do efeito"
-                                      value={ef.nome}
-                                      onChange={e =>
-                                        updateEssencia(ess.id, {
-                                          efeitos: ess.efeitos.map(x =>
-                                            x.id === ef.id ? { ...x, nome: e.target.value } : x
-                                          ),
-                                        })
-                                      }
-                                      className="min-w-[120px] flex-1 rounded border border-[#475569] px-2 py-0.5 text-xs font-semibold"
-                                    />
-                                    <select
-                                      value={ef.patamar}
-                                      onChange={e =>
-                                        updateEssencia(ess.id, {
-                                          efeitos: ess.efeitos.map(x =>
-                                            x.id === ef.id
-                                              ? { ...x, patamar: e.target.value as RadianciaPatamar }
-                                              : x
-                                          ),
-                                        })
-                                      }
-                                      className="rounded border border-[#475569] bg-[#090e1a] px-1.5 py-0.5 text-xs font-semibold"
-                                    >
-                                      {PATAMARES.map(pt => (
-                                        <option key={pt} value={pt}>
-                                          {pt} (req. {PATAMAR_REQUISITO[pt]})
-                                        </option>
-                                      ))}
-                                    </select>
-                                    <SoftBadge
-                                      active={inactive}
-                                      text="Inativo"
-                                      hint={`Patamar ${ef.patamar} pede Essência ${reqVal} (atual: ${ess.valor}).`}
-                                    />
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        updateEssencia(ess.id, {
-                                          efeitos: ess.efeitos.filter(x => x.id !== ef.id),
-                                        })
-                                      }
-                                      className="text-xs font-bold text-[#94a3b8] hover:text-[#f87171]"
-                                    >
-                                      ×
-                                    </button>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          {/* Características essenciais */}
-                          <div className="rounded-sm border border-[#283650] bg-[#121c33] p-2.5">
-                            <div className="mb-2 flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
-                                Características essenciais: {ess.caracteristicas.length} / {caps.maxCaracteristicas}
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                <SoftBadge
-                                  active={ess.caracteristicas.length > caps.maxCaracteristicas}
-                                  text="Acima"
-                                  hint={`Máximo de referência: ${caps.maxCaracteristicas} características.`}
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateEssencia(ess.id, {
-                                      caracteristicas: [
-                                        ...ess.caracteristicas,
-                                        {
-                                          id: newId(),
-                                          nome: '',
-                                          tipo: 'Passiva',
-                                          requisito: 1,
-                                          peCost: 0,
-                                          descricao: '',
-                                        },
-                                      ],
-                                    })
-                                  }
-                                  className="rounded-sm border border-[#334155] bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold uppercase text-white"
-                                >
-                                  + Característica
-                                </button>
-                              </div>
-                            </div>
-                            <div className="flex flex-col gap-2">
-                              {ess.caracteristicas.map(car => {
-                                const inactive = Number(car.requisito || 0) > ess.valor;
-                                return (
-                                  <div
-                                    key={car.id}
-                                    className={`flex flex-col gap-1.5 rounded-sm border p-2 ${
-                                      inactive ? 'border-[#ef4444]/60 bg-[#2a1117]' : 'border-[#283650] bg-[#090e1a]'
-                                    }`}
-                                  >
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                      <input
-                                        type="text"
-                                        placeholder="Nome"
-                                        value={car.nome}
-                                        onChange={e =>
-                                          updateEssencia(ess.id, {
-                                            caracteristicas: ess.caracteristicas.map(x =>
-                                              x.id === car.id ? { ...x, nome: e.target.value } : x
-                                            ),
-                                          })
-                                        }
-                                        className="min-w-[110px] flex-1 rounded border border-[#475569] px-2 py-0.5 text-xs font-bold"
-                                      />
-                                      <select
-                                        value={car.tipo}
-                                        onChange={e =>
-                                          updateEssencia(ess.id, {
-                                            caracteristicas: ess.caracteristicas.map(x =>
-                                              x.id === car.id
-                                                ? { ...x, tipo: e.target.value as 'Passiva' | 'Ativa' }
-                                                : x
-                                            ),
-                                          })
-                                        }
-                                        className="rounded border border-[#475569] bg-[#090e1a] px-1.5 py-0.5 text-xs font-semibold"
-                                      >
-                                        <option value="Passiva">Passiva</option>
-                                        <option value="Ativa">Ativa</option>
-                                      </select>
-                                      <label className="inline-flex items-center gap-1 text-[10px] font-bold">
-                                        <span>Req:</span>
-                                        <input
-                                          type="number"
-                                          value={car.requisito}
-                                          onChange={e =>
-                                            updateEssencia(ess.id, {
-                                              caracteristicas: ess.caracteristicas.map(x =>
-                                                x.id === car.id
-                                                  ? { ...x, requisito: Number(e.target.value) || 0 }
-                                                  : x
-                                              ),
-                                            })
-                                          }
-                                          className="w-11 rounded border border-[#475569] px-1 py-0.5 text-center"
-                                        />
-                                      </label>
-                                      {car.tipo === 'Ativa' && (
-                                        <label className="inline-flex items-center gap-1 text-[10px] font-bold">
-                                          <span>PE:</span>
-                                          <input
-                                            type="number"
-                                            value={car.peCost}
-                                            onChange={e =>
-                                              updateEssencia(ess.id, {
-                                                caracteristicas: ess.caracteristicas.map(x =>
-                                                  x.id === car.id
-                                                    ? { ...x, peCost: Number(e.target.value) || 0 }
-                                                    : x
-                                                ),
-                                              })
-                                            }
-                                            className="w-11 rounded border border-[#475569] px-1 py-0.5 text-center"
-                                          />
-                                        </label>
-                                      )}
-                                      <SoftBadge
-                                        active={inactive}
-                                        text="Inativa"
-                                        hint={`Requisito ${car.requisito} está acima do valor da Essência (${ess.valor}).`}
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          updateEssencia(ess.id, {
-                                            caracteristicas: ess.caracteristicas.filter(x => x.id !== car.id),
-                                          })
-                                        }
-                                        className="text-xs font-bold text-[#94a3b8] hover:text-[#f87171]"
-                                      >
-                                        ×
-                                      </button>
-                                    </div>
-                                    <textarea
-                                      rows={2}
-                                      placeholder="Descrição"
-                                      value={car.descricao}
-                                      onChange={e =>
-                                        updateEssencia(ess.id, {
-                                          caracteristicas: ess.caracteristicas.map(x =>
-                                            x.id === car.id ? { ...x, descricao: e.target.value } : x
-                                          ),
-                                        })
-                                      }
-                                      className="w-full rounded border border-[#283650] px-2 py-1 text-xs"
-                                    />
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            {/* Vetores */}
-            <section className={PANEL_CLASS}>
-              <ComicSectionHeader
-                title="Vetores"
-                color="red"
-                right={
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-sm border border-[#334155] px-2 py-0.5 font-bold ${
-                        calc.vetorDistributed > calc.vetorAvailable
-                          ? 'bg-[#3b121b] text-[#fca5a5]'
-                          : 'bg-[#facc15] text-[#0f172a]'
-                      }`}
-                    >
-                      Pontos de Vetor: {calc.vetorDistributed} / {calc.vetorAvailable}
-                    </span>
-                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#f1f5f9]">
-                      <span>Treino:</span>
-                      <input
-                        type="number"
-                        value={Number(data.vetorTreino || 0)}
-                        onChange={e => updateRadiancia({ vetorTreino: Number(e.target.value) || 0 })}
-                        className="w-10 bg-transparent text-center font-bold outline-none"
-                      />
-                    </label>
-                  </div>
-                }
-              />
-              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">
-                Teto de cada Vetor: <b>{calc.vetorCeil}</b> (1 + ⌊nível ÷ 8⌋).
-              </p>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {RADIANCIA_VETORES_META.map(meta => {
-                  const val = data.vetores[meta.key];
-                  const over = val > calc.vetorCeil;
-                  return (
-                    <div
-                      key={meta.key}
-                      className={`flex items-center justify-between gap-3 rounded-sm border-2 p-2.5 ${
-                        over ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
-                      }`}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 font-['Oswald'] text-sm font-bold uppercase text-[#93c5fd]">
-                          <span>{meta.label}</span>
-                          <SoftBadge
-                            active={over}
-                            text={`>${calc.vetorCeil}`}
-                            hint={`Teto de cada Vetor: ${calc.vetorCeil}`}
-                          />
-                        </div>
-                        <p className="text-xs font-medium text-[#94a3b8]">{meta.describe(val)}</p>
-                      </div>
-                      <input
-                        type="number"
-                        aria-label={`Vetor ${meta.label}`}
-                        value={val}
-                        onChange={e =>
-                          updateRadiancia({
-                            vetores: { ...data.vetores, [meta.key]: Number(e.target.value) || 0 },
-                          })
-                        }
-                        className="w-16 rounded-sm border-2 border-[#334155] bg-[#262009] px-2 py-1 text-center font-['Oswald'] text-lg font-bold"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
-        )}
-
-        {/* Tab 4: Traços e Talentos */}
-        {activeTab === 'Traços e Talentos' && (
+          {/* Traços e Talentos */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Traços */}
             <section className={PANEL_CLASS}>
@@ -2026,10 +1916,8 @@ export default function RadianciaSheetEditor({
               </div>
             </section>
           </div>
-        )}
 
-        {/* Tab 5: Fraturas */}
-        {activeTab === 'Fraturas' && (
+          {/* Fraturas */}
           <section className={PANEL_CLASS}>
             <ComicSectionHeader
               title="Fraturas"
@@ -2187,10 +2075,8 @@ export default function RadianciaSheetEditor({
               </div>
             )}
           </section>
-        )}
 
-        {/* Tab 6: Inventário & Itens Forjados */}
-        {activeTab === 'Inventário' && (
+          {/* Inventário & Itens Forjados + Oficina Code Bar */}
           <div className="flex flex-col gap-5">
             <OficinaCodeBar character={character} onApply={onChange} />
 
@@ -2535,7 +2421,7 @@ export default function RadianciaSheetEditor({
               </div>
             </section>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

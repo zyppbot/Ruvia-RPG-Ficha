@@ -97,7 +97,12 @@ const PhantomSignalSheetEditor = React.lazy(() => import('./PhantomSignalSheetEd
 const RadianciaSheetEditor = React.lazy(() => import('./RadianciaSheetEditor'));
 import { RadianciaCardHalftone } from './RadianciaCardHalftone';
 import { computePhantomSignalStats, createDefaultPhantomSignalData } from './phantomSignalMath';
-import { computeRadianciaStats, createDefaultRadianciaData, getRadianciaTier } from './radianciaMath';
+import {
+  DEFAULT_RADIANCIA_ATTRIBUTES,
+  computeRadianciaStats,
+  createDefaultRadianciaData,
+  getRadianciaTier,
+} from './radianciaMath';
 
 const SHARED_FOLDER_ID = 'compartilhados';
 const SHARED_FOLDER_NAME = 'Compartilhados';
@@ -1142,6 +1147,10 @@ export default function App() {
     } else if (isAdAstra) {
       maxPV = 10 + (activeCharacter.pvAdjustment || 0);
       maxPM = 5 + (activeCharacter.pmAdjustment || 0);
+    } else if (activeCharacter.supplement === 'radiancia') {
+      const ra = computeRadianciaStats(activeCharacter);
+      maxPV = ra.pvMax;
+      maxPM = ra.peMax;
     }
 
     if (activeCharacter.supplement === 'modulo-basico' && activeCharacter.pvReduced) {
@@ -1288,12 +1297,13 @@ export default function App() {
       supplement,
       kind: isShip ? 'nave' : 'personagem',
       shipData: isShip ? createShipData() : undefined,
+      attributes: supplement === 'radiancia' ? { ...DEFAULT_RADIANCIA_ATTRIBUTES } : INITIAL_CHARACTER.attributes,
       name: customName || (isShip ? 'Nova Nave' : supplement === 'eidos' ? 'Novo Personagem Eidos' : supplement === 'phantom-signal' ? 'Novo Corredor' : supplement === 'radiancia' ? 'Novo Superser' : 'Novo Herói'),
       title: isShip ? 'Nave de Patrulha' : supplement === 'phantom-signal' ? 'Corredor de Sinal' : supplement === 'radiancia' ? 'Desperto' : 'Aventureiro Iniciante',
       specializations: initialSpecializations,
       stats: {
-        pv: { current: isShip ? 0 : supplement === 'phantom-signal' ? 11 : supplement === 'radiancia' ? 6 : 10, max: isShip ? 0 : supplement === 'phantom-signal' ? 11 : supplement === 'radiancia' ? 6 : 10 },
-        pm: { current: isShip ? 0 : supplement === 'fading-humans' ? 8 : supplement === 'phantom-signal' ? 3 : supplement === 'radiancia' ? 3 : 5, max: isShip ? 0 : supplement === 'fading-humans' ? 8 : supplement === 'phantom-signal' ? 3 : supplement === 'radiancia' ? 3 : 5 },
+        pv: { current: isShip ? 0 : supplement === 'phantom-signal' ? 11 : 10, max: isShip ? 0 : supplement === 'phantom-signal' ? 11 : 10 },
+        pm: { current: isShip ? 0 : supplement === 'fading-humans' ? 8 : supplement === 'phantom-signal' ? 3 : 5, max: isShip ? 0 : supplement === 'fading-humans' ? 8 : supplement === 'phantom-signal' ? 3 : 5 },
       },
       level: isShip ? 1 : 1,
       supplementData: supplement === 'fading-humans'
@@ -1333,6 +1343,15 @@ export default function App() {
       origin: isShip ? '' : INITIAL_CHARACTER.origin,
     };
 
+    if (supplement === 'radiancia') {
+      const raInit = computeRadianciaStats(newChar);
+      newChar.stats = {
+        pv: { current: raInit.pvMax, max: raInit.pvMax },
+        pm: { current: raInit.peMax, max: raInit.peMax },
+      };
+    }
+
+    skipNextMaxStatsDeltaRef.current.add(id);
     setCharacters(prev => [...prev, newChar]);
     setOpenTabIds(prev => (prev.includes(id) ? prev : [...prev, id]));
     setActiveId(id);
