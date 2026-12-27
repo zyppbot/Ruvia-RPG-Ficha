@@ -948,40 +948,42 @@
   }
 }
 
-/* ==================== RADIÂNCIA (Comic Superhero Sheet & Card Theme) ==================== */
+/* ==================== RADIÂNCIA (Dark Comic Superhero Sheet & Card Theme) ==================== */
 .radiancia-sheet {
-  color: #0f172a;
-  background-color: #eef3fb;
+  color: #f1f5f9;
+  color-scheme: dark;
+  background-color: #070b14;
   background-image:
-    radial-gradient(rgba(29, 78, 216, 0.11) 1.25px, transparent 1.25px),
-    linear-gradient(135deg, rgba(250, 204, 21, 0.16) 0%, transparent 32%, transparent 72%, rgba(220, 38, 38, 0.14) 100%);
+    radial-gradient(rgba(59, 130, 246, 0.16) 1.25px, transparent 1.25px),
+    linear-gradient(135deg, rgba(250, 204, 21, 0.06) 0%, transparent 32%, transparent 72%, rgba(220, 38, 38, 0.08) 100%);
   background-size: 14px 14px, 100% 100%;
   font-family: "Work Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 .radiancia-panel {
-  border: 2px solid #0f172a;
-  background: #ffffff;
-  box-shadow: 4px 4px 0 #0f172a;
+  border: 2px solid #2b3a55;
+  background: #0d1526;
+  box-shadow: 4px 4px 0 #020617;
 }
 
 .radiancia-subpanel {
-  border: 2px solid #0f172a;
-  background: #f8fafc;
-  box-shadow: 2px 2px 0 #0f172a;
+  border: 2px solid #26354d;
+  background: #121c33;
+  box-shadow: 2px 2px 0 #020617;
+}
+
+.radiancia-field {
+  color-scheme: dark;
 }
 
 .character-card[data-supplement="radiancia"] {
   position: relative;
   overflow: hidden;
-  border: 2px solid #0f172a;
-  background:
-    radial-gradient(rgba(29, 78, 216, 0.12) 1.2px, transparent 1.2px),
-    linear-gradient(155deg, #ffffff 0%, #f1f5ff 68%, #fef9c3 100%);
-  background-size: 10px 10px, 100% 100%;
-  color: #0f172a;
+  border: 2px solid #2b3d5c;
+  background: linear-gradient(155deg, #0b1222 0%, #10192e 65%, #181326 100%);
+  color: #f1f5f9;
   font-family: "Work Sans", ui-sans-serif, system-ui, sans-serif;
-  box-shadow: 4px 4px 0 #0f172a;
+  box-shadow: 4px 4px 0 #020617;
 }
 
 .character-card[data-supplement="radiancia"]::before {
@@ -991,10 +993,11 @@
   left: 0;
   right: 0;
   height: 5px;
+  z-index: 2;
   background: linear-gradient(90deg, #1d4ed8 0%, #facc15 50%, #dc2626 100%);
 }
 
 .character-card[data-supplement="radiancia"]:hover {
-  border-color: #1d4ed8;
-  box-shadow: 6px 6px 0 #1d4ed8;
+  border-color: #3b82f6;
+  box-shadow: 6px 6px 0 #1d4ed8, 0 0 22px rgb(59 130 246 / 20%);
 }

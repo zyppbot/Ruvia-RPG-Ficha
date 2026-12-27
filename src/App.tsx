@@ -95,6 +95,7 @@ import {
 const EidosSheetEditor = React.lazy(() => import('./EidosSheetEditor'));
 const PhantomSignalSheetEditor = React.lazy(() => import('./PhantomSignalSheetEditor'));
 const RadianciaSheetEditor = React.lazy(() => import('./RadianciaSheetEditor'));
+import { RadianciaCardHalftone } from './RadianciaCardHalftone';
 import { computePhantomSignalStats, createDefaultPhantomSignalData } from './phantomSignalMath';
 import { computeRadianciaStats, createDefaultRadianciaData, getRadianciaTier } from './radianciaMath';
 
@@ -265,12 +266,12 @@ const SUPPLEMENT_THEMES = {
     card: 'bg-[#11080c] border-[#e03c3c]/45',
   },
   radiancia: {
-    accent: 'text-[#1d4ed8]',
-    accentSoft: 'text-[#dc2626]',
+    accent: 'text-[#60a5fa]',
+    accentSoft: 'text-[#f87171]',
     button: 'bg-[#1d4ed8] text-white',
-    badge: 'bg-[#facc15]/25 border-[#0f172a] text-[#0f172a]',
-    panel: 'bg-white',
-    card: 'bg-white border-[#0f172a]',
+    badge: 'bg-[#facc15]/15 border-[#334155] text-[#fde047]',
+    panel: 'bg-[#0d1526]',
+    card: 'bg-[#0b1222] border-[#2b3d5c]',
   },
   nave: {
     accent: 'text-[#7dd3fc]',
@@ -2194,8 +2195,9 @@ export default function App() {
                   event.preventDefault();
                   setContextMenu({ x: event.clientX, y: event.clientY, character: char });
                 }}
-                className={`character-card h-full p-6 rounded-sm cursor-pointer transition-all group ${char.supplement === 'eidos' ? 'relative overflow-hidden' : ''} ${char.kind === 'nave' ? 'bg-[#0b1323] border border-sky-300/30 hover:border-sky-200' : char.supplement === 'portadores-milagres' ? 'border border-[#6fd3a8]/40 bg-gradient-to-r from-[#dcefe4] to-[#163a30] hover:border-[#6fd3a8]' : `${SUPPLEMENT_THEMES[(char.supplement || 'modulo-basico')].card} ${char.supplement === 'eidos' ? 'hover:border-[#b9a7f3]' : char.supplement === 'phantom-signal' ? 'hover:border-[#4be7ff]' : char.supplement === 'radiancia' ? 'hover:border-[#1d4ed8]' : char.supplement === 'infames-condutores' ? 'hover:border-[#aeb5bd]' : char.supplement === 'ad-astra' ? 'hover:border-[#b49ade]' : 'hover:border-ruvia-accent'}`}`}
+                className={`character-card h-full p-6 rounded-sm cursor-pointer transition-all group ${char.supplement === 'eidos' || char.supplement === 'radiancia' ? 'relative overflow-hidden' : ''} ${char.kind === 'nave' ? 'bg-[#0b1323] border border-sky-300/30 hover:border-sky-200' : char.supplement === 'portadores-milagres' ? 'border border-[#6fd3a8]/40 bg-gradient-to-r from-[#dcefe4] to-[#163a30] hover:border-[#6fd3a8]' : `${SUPPLEMENT_THEMES[(char.supplement || 'modulo-basico')].card} ${char.supplement === 'eidos' ? 'hover:border-[#b9a7f3]' : char.supplement === 'phantom-signal' ? 'hover:border-[#4be7ff]' : char.supplement === 'radiancia' ? 'hover:border-[#3b82f6]' : char.supplement === 'infames-condutores' ? 'hover:border-[#aeb5bd]' : char.supplement === 'ad-astra' ? 'hover:border-[#b49ade]' : 'hover:border-ruvia-accent'}`}`}
               >
+              {char.supplement === 'radiancia' && <RadianciaCardHalftone />}
               {char.supplement === 'eidos' && (
                 <div className="eidos-card-sigil" aria-hidden="true">
                   <svg viewBox="0 0 224 224" className="eidos-sigil-rotor">
@@ -2257,13 +2259,13 @@ export default function App() {
                   </svg>
                 </div>
               )}
-              <div className={`flex justify-between items-start ${char.supplement === 'eidos' ? 'relative z-10' : ''}`}>
+              <div className={`flex justify-between items-start ${char.supplement === 'eidos' || char.supplement === 'radiancia' ? 'relative z-10' : ''}`}>
                 <div>
-                  <h3 className={`text-2xl font-bold transition-colors ${char.kind === 'nave' ? 'text-sky-100 group-hover:text-sky-300' : char.supplement === 'portadores-milagres' ? 'text-[#163a30]' : char.supplement === 'eidos' ? 'text-[#eee9ff] group-hover:text-[#d4c2ff]' : char.supplement === 'phantom-signal' ? 'text-[#eaf0f6] group-hover:text-[#4be7ff]' : char.supplement === 'radiancia' ? 'font-["Oswald"] uppercase tracking-wide text-[#0f172a] group-hover:text-[#1d4ed8]' : 'text-white group-hover:text-ruvia-accent'}`}>
+                  <h3 className={`text-2xl font-bold transition-colors ${char.kind === 'nave' ? 'text-sky-100 group-hover:text-sky-300' : char.supplement === 'portadores-milagres' ? 'text-[#163a30]' : char.supplement === 'eidos' ? 'text-[#eee9ff] group-hover:text-[#d4c2ff]' : char.supplement === 'phantom-signal' ? 'text-[#eaf0f6] group-hover:text-[#4be7ff]' : char.supplement === 'radiancia' ? 'font-["Oswald"] uppercase tracking-wide text-[#f1f5f9] group-hover:text-[#60a5fa]' : 'text-white group-hover:text-ruvia-accent'}`}>
                     {char.kind === 'nave' ? <span className="mr-2 inline-flex align-middle"><Rocket size={20} /></span> : null}
                     {char.supplement === 'eidos' ? <span className="mr-2 inline-flex align-middle text-[#b9a7f3]"><Atom size={20} /></span> : null}
                     {char.supplement === 'radiancia' ? (
-                      <span className="mr-2 inline-flex size-7 items-center justify-center rounded-sm border-2 border-[#0f172a] bg-[#facc15] align-middle text-[#1d4ed8] shadow-[1px_1px_0_#0f172a]">
+                      <span className="mr-2 inline-flex size-7 items-center justify-center rounded-sm border-2 border-[#020617] bg-[#facc15] align-middle text-[#0f172a] shadow-[1px_1px_0_#020617]">
                         <Sparkles size={15} />
                       </span>
                     ) : null}
@@ -2290,7 +2292,7 @@ export default function App() {
                       </span>
                     ))}
                   </div>
-                  <p className={`mt-2 flex flex-wrap items-center gap-2 text-[10px] font-medium uppercase tracking-[0.12em] ${char.kind === 'nave' ? 'text-sky-300' : char.supplement === 'eidos' ? 'text-[#b9a7f3]' : char.supplement === 'phantom-signal' ? 'text-[#ff7c73]' : char.supplement === 'radiancia' ? 'font-bold text-[#dc2626]' : 'text-ruvia-accent/80'}`}>
+                  <p className={`mt-2 flex flex-wrap items-center gap-2 text-[10px] font-medium uppercase tracking-[0.12em] ${char.kind === 'nave' ? 'text-sky-300' : char.supplement === 'eidos' ? 'text-[#b9a7f3]' : char.supplement === 'phantom-signal' ? 'text-[#ff7c73]' : char.supplement === 'radiancia' ? 'font-bold text-[#f87171]' : 'text-ruvia-accent/80'}`}>
                     <span>{SUPPLEMENT_CARD_LABELS[char.supplement || 'modulo-basico']}</span>
                     {char.shareId && (
                       <span
@@ -2320,10 +2322,10 @@ export default function App() {
                     <p className="text-xs uppercase tracking-widest text-sky-300">{char.shipData?.size || 'Pequena'}</p>
                   ) : char.supplement !== 'quatro-elementos' && char.supplement !== 'fading-humans' && char.supplement !== 'portadores-milagres' ? (
                     <>
-                      <p className={`text-[10px] uppercase tracking-widest ${char.supplement === 'eidos' ? 'text-[#b9a7f3]/75' : char.supplement === 'phantom-signal' ? 'text-[#4be7ff]/85' : char.supplement === 'radiancia' ? 'font-bold text-[#1d4ed8]' : 'text-ruvia-accent/60'}`}>Nível Total</p>
-                      <p className={`text-xl font-black ${char.supplement === 'eidos' ? 'text-[#f1ecff]' : char.supplement === 'phantom-signal' ? 'text-[#eaf0f6]' : char.supplement === 'radiancia' ? 'font-["Oswald"] text-[#0f172a]' : ''}`}>{char.supplement === 'eidos' || char.supplement === 'phantom-signal' || char.supplement === 'radiancia' ? char.level || 1 : char.supplement === 'ad-astra' ? char.level || 1 : (Object.values(char.specializations || {}) as number[]).reduce((a, b) => a + (b || 0), 0) || 1}</p>
+                      <p className={`text-[10px] uppercase tracking-widest ${char.supplement === 'eidos' ? 'text-[#b9a7f3]/75' : char.supplement === 'phantom-signal' ? 'text-[#4be7ff]/85' : char.supplement === 'radiancia' ? 'font-bold text-[#60a5fa]' : 'text-ruvia-accent/60'}`}>Nível Total</p>
+                      <p className={`text-xl font-black ${char.supplement === 'eidos' ? 'text-[#f1ecff]' : char.supplement === 'phantom-signal' ? 'text-[#eaf0f6]' : char.supplement === 'radiancia' ? 'font-["Oswald"] text-[#f1f5f9]' : ''}`}>{char.supplement === 'eidos' || char.supplement === 'phantom-signal' || char.supplement === 'radiancia' ? char.level || 1 : char.supplement === 'ad-astra' ? char.level || 1 : (Object.values(char.specializations || {}) as number[]).reduce((a, b) => a + (b || 0), 0) || 1}</p>
                       {char.supplement === 'radiancia' && (
-                        <span className="mt-0.5 inline-block rounded-sm border border-[#0f172a] bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                        <span className="mt-0.5 inline-block rounded-sm border border-[#020617] bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
                           {getRadianciaTier(char.level || 1)}
                         </span>
                       )}
@@ -2335,18 +2337,18 @@ export default function App() {
               {char.supplement === 'radiancia' ? (() => {
                 const ra = computeRadianciaStats(char);
                 return (
-                  <div data-character-stats="visible" className="mt-6 flex flex-wrap gap-3 text-[10px] uppercase font-bold">
-                    <div className="flex items-center gap-1 rounded-sm border border-[#0f172a] bg-[#f1f5f9] px-1.5 py-0.5 text-[#0f172a]">
-                      <Heart size={10} className="text-[#dc2626]" /> {ra.pvCurrent}/{ra.pvMax} PV
+                  <div data-character-stats="visible" className="relative z-10 mt-6 flex flex-wrap gap-3 text-[10px] uppercase font-bold">
+                    <div className="flex items-center gap-1 rounded-sm border border-[#334155] bg-[#131d33] px-1.5 py-0.5 text-[#f1f5f9]">
+                      <Heart size={10} className="text-[#f87171]" /> {ra.pvCurrent}/{ra.pvMax} PV
                     </div>
-                    <div className="flex items-center gap-1 rounded-sm border border-[#0f172a] bg-[#fef08a] px-1.5 py-0.5 text-[#0f172a]">
-                      <Zap size={10} className="text-[#ca8a04]" /> {ra.peCurrent}/{ra.peMax} PE
+                    <div className="flex items-center gap-1 rounded-sm border border-[#334155] bg-[#292108] px-1.5 py-0.5 text-[#fde047]">
+                      <Zap size={10} className="text-[#facc15]" /> {ra.peCurrent}/{ra.peMax} PE
                     </div>
-                    <div className="flex items-center gap-1 rounded-sm border border-[#0f172a] bg-[#dbeafe] px-1.5 py-0.5 text-[#1e3a8a]">
+                    <div className="flex items-center gap-1 rounded-sm border border-[#334155] bg-[#132347] px-1.5 py-0.5 text-[#93c5fd]">
                       <Shield size={10} /> {ra.defense} DEF
                     </div>
-                    <div className="flex items-center gap-1 rounded-sm border border-[#0f172a] bg-white px-1.5 py-0.5 text-[#0f172a]">
-                      <Package size={10} className="text-[#1d4ed8]" /> {ra.data.fonte || 'Inato'}
+                    <div className="flex items-center gap-1 rounded-sm border border-[#334155] bg-[#131d33] px-1.5 py-0.5 text-[#cbd5e1]">
+                      <Package size={10} className="text-[#60a5fa]" /> {ra.data.fonte || 'Inato'}
                     </div>
                   </div>
                 );

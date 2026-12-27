@@ -68,17 +68,17 @@ const TABS: RadianciaTab[] = [
 const PATAMARES: RadianciaPatamar[] = ['Leve', 'Intermediário', 'Pesado', 'Poderoso', 'Extremo'];
 const PARTS: RadianciaPart[] = ['Cabeça', 'Torso', 'Pernas', 'Pés', 'Mão', 'Nenhuma'];
 const LEGALITIES: { value: RadianciaLegality; label: string; cls: string }[] = [
-  { value: 'L', label: 'L · Livre', cls: 'bg-emerald-100 text-emerald-800 border-emerald-600' },
-  { value: 'R', label: 'R · Restrito', cls: 'bg-amber-100 text-amber-800 border-amber-600' },
-  { value: 'I', label: 'I · Ilegal', cls: 'bg-rose-100 text-rose-800 border-rose-600' },
+  { value: 'L', label: 'L · Livre', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/60' },
+  { value: 'R', label: 'R · Restrito', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/60' },
+  { value: 'I', label: 'I · Ilegal', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/60' },
 ];
 
 const FIELD_CLASS =
-  'radiancia-field w-full rounded-sm border-2 border-[#0f172a] bg-white px-2.5 py-1.5 text-sm font-medium text-[#0f172a] outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/25';
+  'radiancia-field w-full rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2.5 py-1.5 text-sm font-medium text-[#f1f5f9] outline-none transition focus:border-[#60a5fa] focus:ring-2 focus:ring-[#3b82f6]/30';
 const PANEL_CLASS = 'radiancia-panel rounded-sm p-4 sm:p-5';
 const SUBPANEL_CLASS = 'radiancia-subpanel rounded-sm p-3.5';
 const LABEL_CLASS =
-  'flex min-w-0 flex-col gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1e3a8a]';
+  'flex min-w-0 flex-col gap-1 text-[11px] font-bold uppercase tracking-wider text-[#93c5fd]';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -96,8 +96,8 @@ function SoftBadge({
   if (!active) return null;
   const cls =
     tone === 'red'
-      ? 'border-[#b91c1c] bg-[#fee2e2] text-[#991b1b]'
-      : 'border-[#b45309] bg-[#fef3c7] text-[#92400e]';
+      ? 'border-[#ef4444] bg-[#3b121b] text-[#fca5a5]'
+      : 'border-[#f59e0b] bg-[#2a1f09] text-amber-300';
   return (
     <span
       title={hint}
@@ -144,7 +144,7 @@ function ComicSectionHeader({
         ? 'bg-[#facc15] text-[#0f172a]'
         : 'bg-[#1d4ed8] text-white';
   return (
-    <div className={`mb-3 flex flex-wrap items-center justify-between gap-2 rounded-sm border-2 border-[#0f172a] px-3 py-1.5 shadow-[2px_2px_0_#0f172a] ${bg}`}>
+    <div className={`mb-3 flex flex-wrap items-center justify-between gap-2 rounded-sm border-2 border-[#334155] px-3 py-1.5 shadow-[2px_2px_0_#020617] ${bg}`}>
       <h2 className="font-['Oswald'] text-sm font-bold uppercase tracking-wider">{title}</h2>
       {right ? <div className="flex flex-wrap items-center gap-2 text-xs">{right}</div> : null}
     </div>
@@ -365,7 +365,7 @@ export default function RadianciaSheetEditor({
   const pePercent = calc.peMax > 0 ? Math.min(100, Math.max(0, (calc.peCurrent / calc.peMax) * 100)) : 0;
 
   return (
-    <div data-supplement="radiancia" className="radiancia-sheet min-h-screen pb-14 text-[#0f172a]">
+    <div data-supplement="radiancia" className="radiancia-sheet min-h-screen pb-14 text-[#f1f5f9]">
       <div className="mx-auto flex max-w-[1160px] flex-col gap-5 px-3 py-5 sm:px-6">
         {/* Top Comic Header */}
         <header className="radiancia-panel relative overflow-hidden rounded-sm p-4 sm:p-5">
@@ -375,16 +375,16 @@ export default function RadianciaSheetEditor({
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#0f172a] bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#0f172a] shadow-[2px_2px_0_#0f172a] transition hover:bg-[#eff6ff]"
+                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#f1f5f9] shadow-[2px_2px_0_#020617] transition hover:bg-[#13203d]"
               >
                 <ArrowLeft size={14} /> Menu
               </button>
-              <span className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#0f172a] bg-[#1d4ed8] px-2.5 py-1 font-['Oswald'] text-xs font-bold uppercase tracking-widest text-white shadow-[2px_2px_0_#0f172a]">
+              <span className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2.5 py-1 font-['Oswald'] text-xs font-bold uppercase tracking-widest text-white shadow-[2px_2px_0_#020617]">
                 <RadianceCrestIcon className="size-4 text-[#facc15]" />
                 Suplemento Radiância
               </span>
               {isShared && (
-                <span className="rounded-sm border-2 border-[#0f172a] bg-emerald-400 px-2 py-0.5 text-[10px] font-bold uppercase text-[#0f172a]">
+                <span className="rounded-sm border-2 border-[#334155] bg-emerald-500 px-2 py-0.5 text-[10px] font-bold uppercase text-[#f1f5f9]">
                   Ao Vivo
                 </span>
               )}
@@ -394,21 +394,21 @@ export default function RadianciaSheetEditor({
               <button
                 type="button"
                 onClick={onSave}
-                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#0f172a] bg-[#facc15] px-3 py-1.5 text-xs font-bold uppercase text-[#0f172a] shadow-[2px_2px_0_#0f172a] hover:bg-[#fde047]"
+                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#334155] bg-[#facc15] px-3 py-1.5 text-xs font-bold uppercase text-[#0f172a] shadow-[2px_2px_0_#020617] hover:bg-[#fde047]"
               >
                 <Download size={14} /> Salvar JSON
               </button>
               <button
                 type="button"
                 onClick={onLoad}
-                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#0f172a] bg-white px-3 py-1.5 text-xs font-bold uppercase text-[#0f172a] shadow-[2px_2px_0_#0f172a] hover:bg-[#eff6ff]"
+                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-3 py-1.5 text-xs font-bold uppercase text-[#f1f5f9] shadow-[2px_2px_0_#020617] hover:bg-[#13203d]"
               >
                 <Upload size={14} /> Importar
               </button>
               <button
                 type="button"
                 onClick={onShare}
-                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#0f172a] bg-[#dc2626] px-3 py-1.5 text-xs font-bold uppercase text-white shadow-[2px_2px_0_#0f172a] hover:bg-[#ef4444]"
+                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#334155] bg-[#dc2626] px-3 py-1.5 text-xs font-bold uppercase text-white shadow-[2px_2px_0_#020617] hover:bg-[#ef4444]"
               >
                 <Share2 size={14} /> Compartilhar
               </button>
@@ -424,7 +424,7 @@ export default function RadianciaSheetEditor({
                 value={character.name}
                 onChange={e => onChange({ name: e.target.value })}
                 placeholder="Nome de combate"
-                className="radiancia-field w-full rounded-sm border-2 border-[#0f172a] bg-white px-3 py-2 font-['Oswald'] text-xl font-bold uppercase tracking-wide text-[#0f172a] outline-none focus:border-[#1d4ed8]"
+                className="radiancia-field w-full rounded-sm border-2 border-[#334155] bg-[#090e1a] px-3 py-2 font-['Oswald'] text-xl font-bold uppercase tracking-wide text-[#f1f5f9] outline-none focus:border-[#60a5fa]"
               />
             </label>
             <label className={`${LABEL_CLASS} md:col-span-2`}>
@@ -462,10 +462,10 @@ export default function RadianciaSheetEditor({
                     type="number"
                     value={character.level}
                     onChange={e => onChange({ level: Number(e.target.value) })}
-                    className="radiancia-field w-full rounded-sm border-2 border-[#0f172a] bg-[#fef9c3] px-2.5 py-1.5 text-center font-['Oswald'] text-xl font-bold text-[#0f172a] outline-none"
+                    className="radiancia-field w-full rounded-sm border-2 border-[#334155] bg-[#262009] px-2.5 py-1.5 text-center font-['Oswald'] text-xl font-bold text-[#f1f5f9] outline-none"
                   />
                 </label>
-                <div className="flex min-w-0 flex-1 flex-col justify-center rounded-sm border-2 border-[#0f172a] bg-[#1d4ed8] px-3 py-1.5 text-white shadow-[2px_2px_0_#0f172a]">
+                <div className="flex min-w-0 flex-1 flex-col justify-center rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-3 py-1.5 text-white shadow-[2px_2px_0_#020617]">
                   <span className="text-[9px] font-bold uppercase tracking-widest text-[#fde047]">Faixa</span>
                   <span className="truncate font-['Oswald'] text-lg font-bold uppercase leading-tight">{calc.tier}</span>
                 </div>
@@ -478,13 +478,13 @@ export default function RadianciaSheetEditor({
             {/* PV + PE Bars */}
             <div className="flex flex-col gap-3 lg:col-span-7">
               {/* PV Bar (branco frio / alerta vermelho quando 0) */}
-              <div className={`rounded-sm border-2 border-[#0f172a] p-2.5 shadow-[2px_2px_0_#0f172a] ${isBroken ? 'bg-[#fee2e2]' : 'bg-[#f1f5f9]'}`}>
+              <div className={`rounded-sm border-2 border-[#334155] p-2.5 shadow-[2px_2px_0_#020617] ${isBroken ? 'bg-[#3b121b]' : 'bg-[#131d33]'}`}>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Heart size={15} className={isBroken ? 'text-[#dc2626]' : 'text-[#1e3a8a]'} />
+                    <Heart size={15} className={isBroken ? 'text-[#f87171]' : 'text-[#93c5fd]'} />
                     <span className="font-['Oswald'] text-sm font-bold uppercase tracking-wide">Pontos de Vida (PV)</span>
                     {isBroken && (
-                      <span className="rounded-sm border-2 border-[#0f172a] bg-[#dc2626] px-2 py-0.5 font-['Oswald'] text-xs font-bold uppercase tracking-wider text-white">
+                      <span className="rounded-sm border-2 border-[#334155] bg-[#dc2626] px-2 py-0.5 font-['Oswald'] text-xs font-bold uppercase tracking-wider text-white">
                         Quebrado
                       </span>
                     )}
@@ -493,7 +493,7 @@ export default function RadianciaSheetEditor({
                     <button
                       type="button"
                       onClick={() => setPvCurrent(calc.pvCurrent - pvDelta)}
-                      className="rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 hover:bg-[#fee2e2]"
+                      className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 hover:bg-[#3b121b]"
                     >
                       −{pvDelta}
                     </button>
@@ -502,12 +502,12 @@ export default function RadianciaSheetEditor({
                       aria-label="Quantidade de PV"
                       value={pvDelta}
                       onChange={e => setPvDelta(Math.max(1, Number(e.target.value) || 1))}
-                      className="w-12 rounded-sm border border-[#0f172a] bg-white px-1 py-0.5 text-center text-xs"
+                      className="w-12 rounded-sm border border-[#334155] bg-[#090e1a] px-1 py-0.5 text-center text-xs"
                     />
                     <button
                       type="button"
                       onClick={() => setPvCurrent(calc.pvCurrent + pvDelta)}
-                      className="rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 hover:bg-[#dcfce7]"
+                      className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 hover:bg-[#113825]"
                     >
                       +{pvDelta}
                     </button>
@@ -516,33 +516,33 @@ export default function RadianciaSheetEditor({
                       aria-label="PV atual"
                       value={calc.pvCurrent}
                       onChange={e => setPvCurrent(Number(e.target.value) || 0)}
-                      className="ml-1 w-16 rounded-sm border-2 border-[#0f172a] bg-white px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold"
+                      className="ml-1 w-16 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold"
                     />
                     <span className="font-['Oswald'] text-sm">/ {calc.pvMax}</span>
                   </div>
                 </div>
-                <div className="h-4 w-full overflow-hidden rounded-sm border-2 border-[#0f172a] bg-[#cbd5e1]">
+                <div className="h-4 w-full overflow-hidden rounded-sm border-2 border-[#334155] bg-[#1e293b]">
                   <div
                     style={{ width: `${pvPercent}%` }}
                     className={`h-full transition-all ${
-                      isBroken ? 'bg-[#dc2626]' : 'bg-gradient-to-r from-[#f8fafc] to-[#e2e8f0]'
+                      isBroken ? 'bg-[#dc2626]' : 'bg-gradient-to-r from-[#f8fafc] to-[#cbd5e1]'
                     }`}
                   />
                 </div>
               </div>
 
               {/* PE Bar (dourado-radiante) */}
-              <div className="rounded-sm border-2 border-[#0f172a] bg-[#fefce8] p-2.5 shadow-[2px_2px_0_#0f172a]">
+              <div className="rounded-sm border-2 border-[#334155] bg-[#19160a] p-2.5 shadow-[2px_2px_0_#020617]">
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Zap size={15} className="text-[#ca8a04]" />
+                    <Zap size={15} className="text-[#facc15]" />
                     <span className="font-['Oswald'] text-sm font-bold uppercase tracking-wide">Pontos de Energia (PE)</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-xs font-bold">
                     <button
                       type="button"
                       onClick={() => setPeCurrent(calc.peCurrent - peDelta)}
-                      className="rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 hover:bg-[#fee2e2]"
+                      className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 hover:bg-[#3b121b]"
                     >
                       −{peDelta}
                     </button>
@@ -551,12 +551,12 @@ export default function RadianciaSheetEditor({
                       aria-label="Quantidade de PE"
                       value={peDelta}
                       onChange={e => setPeDelta(Math.max(1, Number(e.target.value) || 1))}
-                      className="w-12 rounded-sm border border-[#0f172a] bg-white px-1 py-0.5 text-center text-xs"
+                      className="w-12 rounded-sm border border-[#334155] bg-[#090e1a] px-1 py-0.5 text-center text-xs"
                     />
                     <button
                       type="button"
                       onClick={() => setPeCurrent(calc.peCurrent + peDelta)}
-                      className="rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 hover:bg-[#dcfce7]"
+                      className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 hover:bg-[#113825]"
                     >
                       +{peDelta}
                     </button>
@@ -565,12 +565,12 @@ export default function RadianciaSheetEditor({
                       aria-label="PE atual"
                       value={calc.peCurrent}
                       onChange={e => setPeCurrent(Number(e.target.value) || 0)}
-                      className="ml-1 w-16 rounded-sm border-2 border-[#0f172a] bg-white px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold"
+                      className="ml-1 w-16 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold"
                     />
                     <span className="font-['Oswald'] text-sm">/ {calc.peMax}</span>
                   </div>
                 </div>
-                <div className="h-4 w-full overflow-hidden rounded-sm border-2 border-[#0f172a] bg-[#fef08a]/40">
+                <div className="h-4 w-full overflow-hidden rounded-sm border-2 border-[#334155] bg-[#1c1808]">
                   <div
                     style={{ width: `${pePercent}%` }}
                     className="h-full bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#f59e0b] transition-all"
@@ -581,16 +581,16 @@ export default function RadianciaSheetEditor({
 
             {/* Scene/Breath/Interlude Actions + Marcas de Alma */}
             <div className="flex flex-col justify-between gap-3 lg:col-span-5">
-              <div className="rounded-sm border-2 border-[#0f172a] bg-white p-3 shadow-[2px_2px_0_#0f172a]">
+              <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-3 shadow-[2px_2px_0_#020617]">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-['Oswald'] text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">
+                  <span className="font-['Oswald'] text-xs font-bold uppercase tracking-wider text-[#93c5fd]">
                     Ações de Cena & Crise
                   </span>
                   <span
                     className={`rounded-sm border px-2 py-0.5 text-[11px] font-bold ${
                       calc.respirosUsados > calc.maxRespiros
-                        ? 'border-[#b91c1c] bg-[#fee2e2] text-[#991b1b]'
-                        : 'border-[#0f172a] bg-[#eff6ff] text-[#1e3a8a]'
+                        ? 'border-[#ef4444] bg-[#3b121b] text-[#fca5a5]'
+                        : 'border-[#334155] bg-[#13203d] text-[#93c5fd]'
                     }`}
                   >
                     Respiros nesta Crise: {calc.respirosUsados} / {calc.maxRespiros}
@@ -601,7 +601,7 @@ export default function RadianciaSheetEditor({
                     type="button"
                     onClick={handleFimDeCena}
                     title={`Recupera ⌊${calc.peMax} ÷ 2⌋ = ${Math.floor(calc.peMax / 2)} PE`}
-                    className="rounded-sm border-2 border-[#0f172a] bg-[#fef08a] px-2.5 py-2 text-xs font-bold uppercase text-[#0f172a] shadow-[2px_2px_0_#0f172a] hover:bg-[#fde047]"
+                    className="rounded-sm border-2 border-[#ca8a04]/60 bg-[#2e2408] px-2.5 py-2 text-xs font-bold uppercase text-[#fde047] shadow-[2px_2px_0_#020617] hover:bg-[#3f320c]"
                   >
                     Fim de cena (+{Math.floor(calc.peMax / 2)} PE)
                   </button>
@@ -609,7 +609,7 @@ export default function RadianciaSheetEditor({
                     type="button"
                     onClick={handleRespiro}
                     title={`Recupera ⌈${calc.pvMax} ÷ 4⌉ = ${Math.ceil(calc.pvMax / 4)} PV`}
-                    className="rounded-sm border-2 border-[#0f172a] bg-[#dbeafe] px-2.5 py-2 text-xs font-bold uppercase text-[#1e3a8a] shadow-[2px_2px_0_#0f172a] hover:bg-[#bfdbfe]"
+                    className="rounded-sm border-2 border-[#334155] bg-[#172554] px-2.5 py-2 text-xs font-bold uppercase text-[#93c5fd] shadow-[2px_2px_0_#020617] hover:bg-[#1e3a8a]"
                   >
                     Respiro (+{Math.ceil(calc.pvMax / 4)} PV)
                   </button>
@@ -617,7 +617,7 @@ export default function RadianciaSheetEditor({
                     type="button"
                     onClick={handleFimDoInterludio}
                     title="Restaura PV e PE ao máximo, Marcas de Alma e zera Respiros"
-                    className="inline-flex items-center justify-center gap-1 rounded-sm border-2 border-[#0f172a] bg-[#1d4ed8] px-2.5 py-2 text-xs font-bold uppercase text-white shadow-[2px_2px_0_#0f172a] hover:bg-[#2563eb]"
+                    className="inline-flex items-center justify-center gap-1 rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2.5 py-2 text-xs font-bold uppercase text-white shadow-[2px_2px_0_#020617] hover:bg-[#2563eb]"
                   >
                     <RotateCcw size={12} /> Fim do interlúdio
                   </button>
@@ -625,33 +625,33 @@ export default function RadianciaSheetEditor({
               </div>
 
               {/* Marcas de Alma + Ícone substituto da estrela */}
-              <div className="rounded-sm border-2 border-[#0f172a] bg-white p-3 shadow-[2px_2px_0_#0f172a]">
+              <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-3 shadow-[2px_2px_0_#020617]">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-['Oswald'] text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">
+                    <span className="font-['Oswald'] text-xs font-bold uppercase tracking-wider text-[#93c5fd]">
                       Marcas de Alma ({Math.max(0, calc.soulMarksMax - calc.soulMarksUsed)}/{calc.soulMarksMax})
                     </span>
                     <button
                       type="button"
                       onClick={() => onChange({ soulTestStarActive: !character.soulTestStarActive })}
                       title="Emblema de Radiância (substitui a estrela de proeza)"
-                      className={`inline-flex items-center gap-1 rounded-sm border-2 border-[#0f172a] px-2 py-0.5 text-[10px] font-bold uppercase transition ${
+                      className={`inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] px-2 py-0.5 text-[10px] font-bold uppercase transition ${
                         character.soulTestStarActive
-                          ? 'bg-[#facc15] text-[#0f172a] shadow-[1px_1px_0_#0f172a]'
-                          : 'bg-[#f1f5f9] text-[#475569] hover:bg-[#fef9c3]'
+                          ? 'bg-[#facc15] text-[#0f172a] shadow-[1px_1px_0_#020617]'
+                          : 'bg-[#131d33] text-[#94a3b8] hover:bg-[#262009]'
                       }`}
                     >
                       <RadianceCrestIcon className="size-3.5" />
                       <span>Radiância</span>
                     </button>
                   </div>
-                  <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#475569]">
+                  <label className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#94a3b8]">
                     <span>Bônus</span>
                     <input
                       type="number"
                       value={Number(data.marcasAlmaBonus || 0)}
                       onChange={e => updateRadiancia({ marcasAlmaBonus: Number(e.target.value) || 0 })}
-                      className="w-12 rounded-sm border border-[#0f172a] bg-white px-1 py-0.5 text-center text-xs font-bold text-[#0f172a]"
+                      className="w-12 rounded-sm border border-[#334155] bg-[#090e1a] px-1 py-0.5 text-center text-xs font-bold text-[#f1f5f9]"
                     />
                   </label>
                 </div>
@@ -664,7 +664,7 @@ export default function RadianciaSheetEditor({
                         type="button"
                         onClick={() => toggleSoulMark(idx)}
                         title={isLost ? 'Marca perdida — clique para restaurar' : 'Marca disponível — clique para gastar'}
-                        className={`flex size-8 items-center justify-center rounded-sm border-2 border-[#0f172a] shadow-[1px_1px_0_#0f172a] transition ${
+                        className={`flex size-8 items-center justify-center rounded-sm border-2 border-[#334155] shadow-[1px_1px_0_#020617] transition ${
                           isLost
                             ? 'bg-[#dc2626] text-white'
                             : 'bg-[#1d4ed8] text-[#facc15] hover:bg-[#2563eb]'
@@ -687,10 +687,10 @@ export default function RadianciaSheetEditor({
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`rounded-sm border-2 border-[#0f172a] px-4 py-2 font-['Oswald'] text-sm font-bold uppercase tracking-wider shadow-[2px_2px_0_#0f172a] transition ${
+              className={`rounded-sm border-2 border-[#334155] px-4 py-2 font-['Oswald'] text-sm font-bold uppercase tracking-wider shadow-[2px_2px_0_#020617] transition ${
                 activeTab === tab
                   ? 'bg-[#1d4ed8] text-white'
-                  : 'bg-white text-[#0f172a] hover:bg-[#fef08a]'
+                  : 'bg-[#090e1a] text-[#f1f5f9] hover:bg-[#2e2408]'
               }`}
             >
               {tab}
@@ -710,9 +710,9 @@ export default function RadianciaSheetEditor({
                   right={
                     <div className="flex items-center gap-2">
                       <span
-                        className={`rounded-sm border border-[#0f172a] px-2 py-0.5 font-bold ${
+                        className={`rounded-sm border border-[#334155] px-2 py-0.5 font-bold ${
                           calc.attrDistributedSum > calc.attrAvailable
-                            ? 'bg-[#fee2e2] text-[#991b1b]'
+                            ? 'bg-[#3b121b] text-[#fca5a5]'
                             : 'bg-[#facc15] text-[#0f172a]'
                         }`}
                       >
@@ -726,13 +726,13 @@ export default function RadianciaSheetEditor({
                     </div>
                   }
                 />
-                <p className="mb-3 text-xs font-semibold text-[#475569]">
+                <p className="mb-3 text-xs font-semibold text-[#94a3b8]">
                   Referência: máximo de <b>{calc.attrMaxPerAttr}</b> (4 + ⌊nível ÷ 6⌋) pontos distribuídos num atributo. Totais negativos são permitidos.
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-sm">
                     <thead>
-                      <tr className="border-b-2 border-[#0f172a] text-[11px] font-bold uppercase text-[#1e3a8a]">
+                      <tr className="border-b-2 border-[#334155] text-[11px] font-bold uppercase text-[#93c5fd]">
                         <th className="py-1.5 text-left">Atributo</th>
                         <th className="py-1.5 text-center">Distribuídos</th>
                         <th className="py-1.5 text-center">Fonte</th>
@@ -746,10 +746,10 @@ export default function RadianciaSheetEditor({
                         const totVal = calc.totalAttrs[attr.key];
                         const overCap = distVal > calc.attrMaxPerAttr;
                         return (
-                          <tr key={attr.key} className="border-b border-[#cbd5e1] last:border-b-0">
+                          <tr key={attr.key} className="border-b border-[#283650] last:border-b-0">
                             <td className="py-2 pr-2 font-bold">
                               <div className="flex items-center gap-1.5">
-                                <span className="inline-flex size-6 items-center justify-center rounded-sm border border-[#0f172a] bg-[#eff6ff] font-['Oswald'] text-xs text-[#1d4ed8]">
+                                <span className="inline-flex size-6 items-center justify-center rounded-sm border border-[#334155] bg-[#13203d] font-['Oswald'] text-xs text-[#60a5fa]">
                                   {attr.short}
                                 </span>
                                 <span>{attr.label}</span>
@@ -767,17 +767,17 @@ export default function RadianciaSheetEditor({
                                 value={distVal}
                                 onChange={e => updateDistributedAttr(attr.key, Number(e.target.value) || 0)}
                                 className={`w-16 rounded-sm border-2 px-1.5 py-1 text-center font-['Oswald'] text-base font-bold ${
-                                  overCap ? 'border-[#b91c1c] bg-[#fef2f2]' : 'border-[#0f172a] bg-white'
+                                  overCap ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
                                 }`}
                               />
                             </td>
-                            <td className="py-1.5 text-center font-['Oswald'] font-bold text-[#475569]">
+                            <td className="py-1.5 text-center font-['Oswald'] font-bold text-[#94a3b8]">
                               {srcVal >= 0 ? `+${srcVal}` : srcVal}
                             </td>
                             <td className="py-1.5 text-center">
                               <span
-                                className={`inline-block min-w-[2.5rem] rounded-sm border-2 border-[#0f172a] px-2 py-0.5 font-['Oswald'] text-base font-bold ${
-                                  totVal < 0 ? 'bg-[#fee2e2] text-[#991b1b]' : 'bg-[#fef08a] text-[#0f172a]'
+                                className={`inline-block min-w-[2.5rem] rounded-sm border-2 border-[#334155] px-2 py-0.5 font-['Oswald'] text-base font-bold ${
+                                  totVal < 0 ? 'bg-[#3b121b] text-[#fca5a5]' : 'bg-[#2e2408] text-[#f1f5f9]'
                                 }`}
                               >
                                 {totVal}
@@ -795,13 +795,13 @@ export default function RadianciaSheetEditor({
               <section className={`${PANEL_CLASS} lg:col-span-6`}>
                 <ComicSectionHeader title="Status & Combate" color="red" />
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <div className="rounded-sm border-2 border-[#0f172a] bg-[#eff6ff] p-2.5 shadow-[2px_2px_0_#0f172a]">
-                    <div className="flex items-center justify-between text-[10px] font-bold uppercase text-[#1e3a8a]">
+                  <div className="rounded-sm border-2 border-[#334155] bg-[#13203d] p-2.5 shadow-[2px_2px_0_#020617]">
+                    <div className="flex items-center justify-between text-[10px] font-bold uppercase text-[#93c5fd]">
                       <span>Defesa</span>
                       <Shield size={13} />
                     </div>
-                    <div className="font-['Oswald'] text-3xl font-bold text-[#0f172a]">{calc.defense}</div>
-                    <div className="mt-1 flex items-center justify-between gap-1 text-[10px] text-[#475569]">
+                    <div className="font-['Oswald'] text-3xl font-bold text-[#f1f5f9]">{calc.defense}</div>
+                    <div className="mt-1 flex items-center justify-between gap-1 text-[10px] text-[#94a3b8]">
                       <span>Itens: +{calc.defesaItens}</span>
                       <input
                         type="number"
@@ -809,61 +809,61 @@ export default function RadianciaSheetEditor({
                         aria-label="Bônus manual de Defesa"
                         value={Number(data.defesaBonus || 0)}
                         onChange={e => updateRadiancia({ defesaBonus: Number(e.target.value) || 0 })}
-                        className="w-12 rounded border border-[#0f172a] bg-white px-1 text-center font-bold text-[#0f172a]"
+                        className="w-12 rounded border border-[#334155] bg-[#090e1a] px-1 text-center font-bold text-[#f1f5f9]"
                       />
                     </div>
                   </div>
 
-                  <div className="rounded-sm border-2 border-[#0f172a] bg-white p-2.5 shadow-[2px_2px_0_#0f172a]">
-                    <div className="text-[10px] font-bold uppercase text-[#1e3a8a]">Movimentação</div>
-                    <div className="font-['Oswald'] text-3xl font-bold text-[#0f172a]">
+                  <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-2.5 shadow-[2px_2px_0_#020617]">
+                    <div className="text-[10px] font-bold uppercase text-[#93c5fd]">Movimentação</div>
+                    <div className="font-['Oswald'] text-3xl font-bold text-[#f1f5f9]">
                       {calc.movement} <span className="text-sm font-semibold">cél.</span>
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-[10px] text-[#475569]">
+                    <div className="mt-1 flex items-center justify-between text-[10px] text-[#94a3b8]">
                       <span>Bônus</span>
                       <input
                         type="number"
                         aria-label="Bônus manual de Movimentação"
                         value={Number(data.movBonus || 0)}
                         onChange={e => updateRadiancia({ movBonus: Number(e.target.value) || 0 })}
-                        className="w-12 rounded border border-[#0f172a] bg-white px-1 text-center font-bold text-[#0f172a]"
+                        className="w-12 rounded border border-[#334155] bg-[#090e1a] px-1 text-center font-bold text-[#f1f5f9]"
                       />
                     </div>
                   </div>
 
-                  <div className="rounded-sm border-2 border-[#0f172a] bg-white p-2.5 shadow-[2px_2px_0_#0f172a]">
-                    <div className="text-[10px] font-bold uppercase text-[#1e3a8a]">Iniciativa</div>
-                    <div className="font-['Oswald'] text-3xl font-bold text-[#0f172a]">
+                  <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-2.5 shadow-[2px_2px_0_#020617]">
+                    <div className="text-[10px] font-bold uppercase text-[#93c5fd]">Iniciativa</div>
+                    <div className="font-['Oswald'] text-3xl font-bold text-[#f1f5f9]">
                       {calc.initiative >= 0 ? `+${calc.initiative}` : calc.initiative}
                     </div>
-                    <div className="mt-1 text-[10px] text-[#475569]">= perícia Iniciativa</div>
+                    <div className="mt-1 text-[10px] text-[#94a3b8]">= perícia Iniciativa</div>
                   </div>
 
-                  <div className="rounded-sm border-2 border-[#0f172a] bg-[#fefce8] p-2.5 shadow-[2px_2px_0_#0f172a]">
-                    <div className="text-[10px] font-bold uppercase text-[#854d0e]">Limite de Graus</div>
-                    <div className="font-['Oswald'] text-2xl font-bold text-[#0f172a]">{calc.limiteGraus}</div>
-                    <div className="mt-1 flex items-center justify-between text-[10px] text-[#475569]">
+                  <div className="rounded-sm border-2 border-[#334155] bg-[#19160a] p-2.5 shadow-[2px_2px_0_#020617]">
+                    <div className="text-[10px] font-bold uppercase text-[#fde047]">Limite de Graus</div>
+                    <div className="font-['Oswald'] text-2xl font-bold text-[#f1f5f9]">{calc.limiteGraus}</div>
+                    <div className="mt-1 flex items-center justify-between text-[10px] text-[#94a3b8]">
                       <span>Bônus</span>
                       <input
                         type="number"
                         aria-label="Bônus manual de Limite de Graus"
                         value={Number(data.limiteGrausBonus || 0)}
                         onChange={e => updateRadiancia({ limiteGrausBonus: Number(e.target.value) || 0 })}
-                        className="w-12 rounded border border-[#0f172a] bg-white px-1 text-center font-bold text-[#0f172a]"
+                        className="w-12 rounded border border-[#334155] bg-[#090e1a] px-1 text-center font-bold text-[#f1f5f9]"
                       />
                     </div>
                   </div>
 
-                  <div className="rounded-sm border-2 border-[#0f172a] bg-[#fefce8] p-2.5 shadow-[2px_2px_0_#0f172a]">
-                    <div className="text-[10px] font-bold uppercase text-[#854d0e]">Limite de Calibração</div>
-                    <div className="font-['Oswald'] text-2xl font-bold text-[#0f172a]">{calc.limiteCalibracao}</div>
-                    <div className="mt-1 text-[10px] text-[#475569]">
+                  <div className="rounded-sm border-2 border-[#334155] bg-[#19160a] p-2.5 shadow-[2px_2px_0_#020617]">
+                    <div className="text-[10px] font-bold uppercase text-[#fde047]">Limite de Calibração</div>
+                    <div className="font-['Oswald'] text-2xl font-bold text-[#f1f5f9]">{calc.limiteCalibracao}</div>
+                    <div className="mt-1 text-[10px] text-[#94a3b8]">
                       {calc.limiteCalibracao > calc.limiteGraus ? '+1 Fonte/Calibrador' : 'Igual ao Limite'}
                     </div>
                   </div>
 
-                  <div className="rounded-sm border-2 border-[#0f172a] bg-white p-2.5 shadow-[2px_2px_0_#0f172a]">
-                    <div className="text-[10px] font-bold uppercase text-[#1e3a8a]">Bônus PV / PE</div>
+                  <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-2.5 shadow-[2px_2px_0_#020617]">
+                    <div className="text-[10px] font-bold uppercase text-[#93c5fd]">Bônus PV / PE</div>
                     <div className="mt-1 grid grid-cols-2 gap-1 text-[10px] font-bold">
                       <label className="flex flex-col">
                         <span>PV</span>
@@ -872,7 +872,7 @@ export default function RadianciaSheetEditor({
                           aria-label="Bônus manual de PV"
                           value={Number(data.pvBonus || 0)}
                           onChange={e => updateRadiancia({ pvBonus: Number(e.target.value) || 0 })}
-                          className="rounded border border-[#0f172a] px-1 py-0.5 text-center"
+                          className="rounded border border-[#334155] px-1 py-0.5 text-center"
                         />
                       </label>
                       <label className="flex flex-col">
@@ -882,7 +882,7 @@ export default function RadianciaSheetEditor({
                           aria-label="Bônus manual de PE"
                           value={Number(data.peBonus || 0)}
                           onChange={e => updateRadiancia({ peBonus: Number(e.target.value) || 0 })}
-                          className="rounded border border-[#0f172a] px-1 py-0.5 text-center"
+                          className="rounded border border-[#334155] px-1 py-0.5 text-center"
                         />
                       </label>
                     </div>
@@ -912,14 +912,14 @@ export default function RadianciaSheetEditor({
                   <div className={LABEL_CLASS} title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda">
                     <span>PV perdidos por Esforço</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="flex-1 rounded-sm border-2 border-[#0f172a] bg-[#fef2f2] px-2.5 py-1.5 text-center font-['Oswald'] text-sm font-bold text-[#991b1b]">
+                      <span className="flex-1 rounded-sm border-2 border-[#334155] bg-[#2a1117] px-2.5 py-1.5 text-center font-['Oswald'] text-sm font-bold text-[#fca5a5]">
                         −{data.pvEsforco}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateRadiancia({ pvEsforco: Number(data.pvEsforco || 0) + 1 })}
                         title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda"
-                        className="rounded-sm border-2 border-[#0f172a] bg-[#dc2626] px-2.5 py-1.5 font-bold text-white shadow-[1px_1px_0_#0f172a] hover:bg-[#ef4444]"
+                        className="rounded-sm border-2 border-[#334155] bg-[#dc2626] px-2.5 py-1.5 font-bold text-white shadow-[1px_1px_0_#020617] hover:bg-[#ef4444]"
                       >
                         +
                       </button>
@@ -928,21 +928,21 @@ export default function RadianciaSheetEditor({
                   <div className={LABEL_CLASS} title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda">
                     <span>PE perdidos por Esforço</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="flex-1 rounded-sm border-2 border-[#0f172a] bg-[#fef2f2] px-2.5 py-1.5 text-center font-['Oswald'] text-sm font-bold text-[#991b1b]">
+                      <span className="flex-1 rounded-sm border-2 border-[#334155] bg-[#2a1117] px-2.5 py-1.5 text-center font-['Oswald'] text-sm font-bold text-[#fca5a5]">
                         −{data.peEsforco}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateRadiancia({ peEsforco: Number(data.peEsforco || 0) + 1 })}
                         title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda"
-                        className="rounded-sm border-2 border-[#0f172a] bg-[#dc2626] px-2.5 py-1.5 font-bold text-white shadow-[1px_1px_0_#0f172a] hover:bg-[#ef4444]"
+                        className="rounded-sm border-2 border-[#334155] bg-[#dc2626] px-2.5 py-1.5 font-bold text-white shadow-[1px_1px_0_#020617] hover:bg-[#ef4444]"
                       >
                         +
                       </button>
                     </div>
                   </div>
                 </div>
-                <p className="mt-1.5 text-[11px] font-medium text-[#64748b]">
+                <p className="mt-1.5 text-[11px] font-medium text-[#94a3b8]">
                   Esforço: só Treinar Vitalidade e Treinar Energia cobrem essa perda. Perdas por Fratura: PV −{calc.effectivePvFratura} / PE −{calc.effectivePeFratura}.
                 </p>
               </section>
@@ -956,9 +956,9 @@ export default function RadianciaSheetEditor({
                 right={
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`rounded-sm border border-[#0f172a] px-2 py-0.5 font-bold ${
+                      className={`rounded-sm border border-[#334155] px-2 py-0.5 font-bold ${
                         calc.ptDistributed > calc.ptAvailable
-                          ? 'bg-[#fee2e2] text-[#991b1b]'
+                          ? 'bg-[#3b121b] text-[#fca5a5]'
                           : 'bg-[#facc15] text-[#0f172a]'
                       }`}
                     >
@@ -969,7 +969,7 @@ export default function RadianciaSheetEditor({
                       text="Excedido"
                       hint={`PT distribuídos (${calc.ptDistributed}) excede disponíveis (${calc.ptAvailable}).`}
                     />
-                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 text-[11px] font-bold text-[#0f172a]">
+                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#f1f5f9]">
                       <span>PT extras:</span>
                       <input
                         type="number"
@@ -981,7 +981,7 @@ export default function RadianciaSheetEditor({
                   </div>
                 }
               />
-              <p className="mb-3 text-xs font-semibold text-[#475569]">
+              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">
                 Referência na coluna PT: máximo de <b>{calc.ptMaxPerSkill}</b> (3 + ⌊2 × nível ÷ 5⌋) PT numa perícia. Bônus da Profissão (<b>{data.profissao}</b>) soma +1 fora do limite.
               </p>
               <div className="grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2">
@@ -990,7 +990,7 @@ export default function RadianciaSheetEditor({
                   return (
                     <div
                       key={sk.name}
-                      className="grid grid-cols-[1fr_46px_54px_54px_54px_54px] items-center gap-1 border-b border-[#e2e8f0] py-1.5 text-xs"
+                      className="grid grid-cols-[1fr_46px_54px_54px_54px_54px] items-center gap-1 border-b border-[#24324a] py-1.5 text-xs"
                     >
                       <div className="flex min-w-0 items-center gap-1.5 font-bold">
                         <span className="truncate">{sk.name}</span>
@@ -1000,7 +1000,7 @@ export default function RadianciaSheetEditor({
                           hint={`Máximo de referência: ${calc.ptMaxPerSkill} PT`}
                         />
                       </div>
-                      <span className="text-center font-['Space_Mono'] text-[#475569]" title="Base">
+                      <span className="text-center font-['Space_Mono'] text-[#94a3b8]" title="Base">
                         {sk.base}
                       </span>
                       <input
@@ -1010,13 +1010,13 @@ export default function RadianciaSheetEditor({
                         value={sk.pt}
                         onChange={e => updateSkillPT(sk.name, Number(e.target.value) || 0)}
                         className={`rounded-sm border px-1 py-0.5 text-center font-bold ${
-                          ptOver ? 'border-[#b91c1c] bg-[#fef2f2]' : 'border-[#0f172a] bg-white'
+                          ptOver ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
                         }`}
                       />
                       <span
                         title="Profissão (+1)"
                         className={`rounded-sm px-1 py-0.5 text-center font-bold ${
-                          sk.profBonus ? 'bg-[#dbeafe] text-[#1d4ed8]' : 'text-[#94a3b8]'
+                          sk.profBonus ? 'bg-[#172554] text-[#60a5fa]' : 'text-[#94a3b8]'
                         }`}
                       >
                         {sk.profBonus ? '+1' : '0'}
@@ -1027,16 +1027,16 @@ export default function RadianciaSheetEditor({
                         title="Bônus manual"
                         value={sk.manualBonus}
                         onChange={e => updateSkillManualBonus(sk.name, Number(e.target.value) || 0)}
-                        className="rounded-sm border border-[#94a3b8] bg-white px-1 py-0.5 text-center font-bold"
+                        className="rounded-sm border border-[#475569] bg-[#090e1a] px-1 py-0.5 text-center font-bold"
                       />
-                      <span className="rounded-sm border border-[#0f172a] bg-[#fef08a] py-0.5 text-center font-['Oswald'] text-sm font-bold text-[#0f172a]">
+                      <span className="rounded-sm border border-[#334155] bg-[#2e2408] py-0.5 text-center font-['Oswald'] text-sm font-bold text-[#f1f5f9]">
                         {sk.total}
                       </span>
                     </div>
                   );
                 })}
               </div>
-              <div className="mt-2 grid grid-cols-1 gap-x-6 text-[10px] font-bold uppercase text-[#64748b] md:grid-cols-2">
+              <div className="mt-2 grid grid-cols-1 gap-x-6 text-[10px] font-bold uppercase text-[#94a3b8] md:grid-cols-2">
                 <div className="grid grid-cols-[1fr_46px_54px_54px_54px_54px] gap-1">
                   <span>Perícia</span>
                   <span className="text-center">Base</span>
@@ -1089,17 +1089,17 @@ export default function RadianciaSheetEditor({
                 )}
               </div>
 
-              <div className="mt-3 grid grid-cols-3 gap-2 rounded-sm border-2 border-[#0f172a] bg-[#eff6ff] p-3 text-center">
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-sm border-2 border-[#334155] bg-[#13203d] p-3 text-center">
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-[#1e3a8a]">Base PV</span>
+                  <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base PV</span>
                   <span className="font-['Oswald'] text-2xl font-bold">{calc.fonteObj.pvBase}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-[#1e3a8a]">Base PE</span>
+                  <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base PE</span>
                   <span className="font-['Oswald'] text-2xl font-bold">{calc.fonteObj.peBase}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-[#1e3a8a]">Base Perícia</span>
+                  <span className="block text-[10px] font-bold uppercase text-[#93c5fd]">Base Perícia</span>
                   <span className="font-['Oswald'] text-2xl font-bold">{calc.fonteObj.skBase}</span>
                 </div>
               </div>
@@ -1126,7 +1126,7 @@ export default function RadianciaSheetEditor({
                 </label>
 
                 {data.fonte === 'Ressurgido' && (
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border-2 border-[#0f172a] bg-[#fee2e2] px-3 py-2 text-xs font-bold uppercase text-[#991b1b]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border-2 border-[#334155] bg-[#3b121b] px-3 py-2 text-xs font-bold uppercase text-[#fca5a5]">
                     <input
                       type="checkbox"
                       checked={data.jaMorriUsada}
@@ -1160,7 +1160,7 @@ export default function RadianciaSheetEditor({
                 <label className={LABEL_CLASS}>
                   <span>Renda por Interlúdio ($ dólares)</span>
                   <div className="flex items-center gap-2">
-                    <DollarSign size={16} className="shrink-0 text-[#15803d]" />
+                    <DollarSign size={16} className="shrink-0 text-emerald-400" />
                     <input
                       type="number"
                       value={data.renda}
@@ -1171,10 +1171,10 @@ export default function RadianciaSheetEditor({
                 </label>
 
                 <div className={SUBPANEL_CLASS}>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#1e3a8a]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#93c5fd]">
                     Bônus da Profissão
                   </span>
-                  <p className="mt-1 text-sm font-semibold text-[#0f172a]">
+                  <p className="mt-1 text-sm font-semibold text-[#f1f5f9]">
                     {calc.profObj && calc.profObj.skills.length > 0
                       ? `+1 automático em ${calc.profObj.skills.join(' e ')} (fora do limite de PT).`
                       : '+2 PT livres adicionados automaticamente ao total de PT disponíveis.'}
@@ -1195,7 +1195,7 @@ export default function RadianciaSheetEditor({
                 color="blue"
                 right={
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 font-bold text-[#0f172a]">
+                    <span className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 font-bold text-[#f1f5f9]">
                       Essências: {data.essencias.length} / {calc.maxEssencias}
                     </span>
                     <SoftBadge
@@ -1204,15 +1204,15 @@ export default function RadianciaSheetEditor({
                       hint={`Máximo de referência: ${calc.maxEssencias} (2 + ⌊nível ÷ 15⌋)`}
                     />
                     <span
-                      className={`rounded-sm border border-[#0f172a] px-2 py-0.5 font-bold ${
+                      className={`rounded-sm border border-[#334155] px-2 py-0.5 font-bold ${
                         calc.essenciaDistributed > calc.essenciaAvailable
-                          ? 'bg-[#fee2e2] text-[#991b1b]'
+                          ? 'bg-[#3b121b] text-[#fca5a5]'
                           : 'bg-[#facc15] text-[#0f172a]'
                       }`}
                     >
                       Pontos de Essência: {calc.essenciaDistributed} / {calc.essenciaAvailable}
                     </span>
-                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 text-[11px] font-bold text-[#0f172a]">
+                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#f1f5f9]">
                       <span>Treino:</span>
                       <input
                         type="number"
@@ -1224,19 +1224,19 @@ export default function RadianciaSheetEditor({
                     <button
                       type="button"
                       onClick={addEssencia}
-                      className="inline-flex items-center gap-1 rounded-sm border-2 border-[#0f172a] bg-[#facc15] px-2.5 py-1 text-xs font-bold uppercase text-[#0f172a] hover:bg-[#fde047]"
+                      className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#facc15] px-2.5 py-1 text-xs font-bold uppercase text-[#0f172a] hover:bg-[#fde047]"
                     >
                       <Plus size={13} /> Essência
                     </button>
                   </div>
                 }
               />
-              <p className="mb-3 text-xs font-semibold text-[#475569]">
+              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">
                 Teto de cada Essência: <b>{calc.essenciaCeil}</b> (3 + ⌊nível ÷ 4⌋).
               </p>
 
               {data.essencias.length === 0 ? (
-                <div className="rounded-sm border-2 border-dashed border-[#94a3b8] p-6 text-center text-sm font-medium text-[#64748b]">
+                <div className="rounded-sm border-2 border-dashed border-[#475569] p-6 text-center text-sm font-medium text-[#94a3b8]">
                   Nenhuma Essência cadastrada ainda. Clique em <b>+ Essência</b> acima.
                 </div>
               ) : (
@@ -1310,7 +1310,7 @@ export default function RadianciaSheetEditor({
                               type="button"
                               onClick={() => removeEssencia(ess.id)}
                               aria-label="Remover Essência"
-                              className="rounded-sm border-2 border-[#0f172a] bg-[#fee2e2] p-2 text-[#991b1b] hover:bg-[#fecaca]"
+                              className="rounded-sm border-2 border-[#334155] bg-[#3b121b] p-2 text-[#fca5a5] hover:bg-[#5c1927]"
                             >
                               <Trash2 size={14} />
                             </button>
@@ -1318,9 +1318,9 @@ export default function RadianciaSheetEditor({
                         </div>
 
                         {/* Tipos de dano */}
-                        <div className="rounded-sm border border-[#cbd5e1] bg-[#f8fafc] p-2.5">
+                        <div className="rounded-sm border border-[#283650] bg-[#121c33] p-2.5">
                           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase text-[#1e3a8a]">
+                            <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
                               Tipos de dano: {ess.tipos.length} / {caps.maxTipos}
                             </span>
                             <SoftBadge
@@ -1338,8 +1338,8 @@ export default function RadianciaSheetEditor({
                                   title={isDup ? 'Tipo repetido nesta Essência' : undefined}
                                   className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-bold ${
                                     isDup
-                                      ? 'border-[#b91c1c] bg-[#fee2e2] text-[#991b1b]'
-                                      : 'border-[#0f172a] bg-[#dbeafe] text-[#1e3a8a]'
+                                      ? 'border-[#ef4444] bg-[#3b121b] text-[#fca5a5]'
+                                      : 'border-[#334155] bg-[#172554] text-[#93c5fd]'
                                   }`}
                                 >
                                   {isDup && <AlertTriangle size={11} />}
@@ -1351,7 +1351,7 @@ export default function RadianciaSheetEditor({
                                         tipos: ess.tipos.filter((_, ti) => ti !== idx),
                                       })
                                     }
-                                    className="ml-0.5 text-[#475569] hover:text-[#dc2626]"
+                                    className="ml-0.5 text-[#94a3b8] hover:text-[#f87171]"
                                   >
                                     ×
                                   </button>
@@ -1364,7 +1364,7 @@ export default function RadianciaSheetEditor({
                               <select
                                 value={physSel}
                                 onChange={e => setSelectedPhysType(prev => ({ ...prev, [ess.id]: e.target.value }))}
-                                className="flex-1 rounded-sm border-2 border-[#0f172a] bg-white px-2 py-1 text-xs font-semibold"
+                                className="flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
                               >
                                 {RADIANCIA_DAMAGE_PHYSICAL.map(t => (
                                   <option key={t} value={t}>
@@ -1375,7 +1375,7 @@ export default function RadianciaSheetEditor({
                               <button
                                 type="button"
                                 onClick={() => addDamageType(ess.id, physSel)}
-                                className="rounded-sm border-2 border-[#0f172a] bg-[#1d4ed8] px-2 text-xs font-bold text-white"
+                                className="rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2 text-xs font-bold text-white"
                               >
                                 +
                               </button>
@@ -1384,7 +1384,7 @@ export default function RadianciaSheetEditor({
                               <select
                                 value={specSel}
                                 onChange={e => setSelectedSpecType(prev => ({ ...prev, [ess.id]: e.target.value }))}
-                                className="flex-1 rounded-sm border-2 border-[#0f172a] bg-white px-2 py-1 text-xs font-semibold"
+                                className="flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
                               >
                                 {RADIANCIA_DAMAGE_SPECIAL.map(t => (
                                   <option key={t} value={t}>
@@ -1395,7 +1395,7 @@ export default function RadianciaSheetEditor({
                               <button
                                 type="button"
                                 onClick={() => addDamageType(ess.id, specSel)}
-                                className="rounded-sm border-2 border-[#0f172a] bg-[#1d4ed8] px-2 text-xs font-bold text-white"
+                                className="rounded-sm border-2 border-[#334155] bg-[#1d4ed8] px-2 text-xs font-bold text-white"
                               >
                                 +
                               </button>
@@ -1408,7 +1408,7 @@ export default function RadianciaSheetEditor({
                                   setCustomDamageDraft(prev => ({ ...prev, [ess.id]: e.target.value }))
                                 }
                                 placeholder="Tipo extra personalizado..."
-                                className="flex-1 rounded-sm border-2 border-[#0f172a] bg-white px-2 py-1 text-xs font-semibold"
+                                className="flex-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-1 text-xs font-semibold"
                               />
                               <button
                                 type="button"
@@ -1416,7 +1416,7 @@ export default function RadianciaSheetEditor({
                                   addDamageType(ess.id, customDamageDraft[ess.id] || '');
                                   setCustomDamageDraft(prev => ({ ...prev, [ess.id]: '' }));
                                 }}
-                                className="rounded-sm border-2 border-[#0f172a] bg-[#facc15] px-2 text-xs font-bold text-[#0f172a]"
+                                className="rounded-sm border-2 border-[#334155] bg-[#facc15] px-2 text-xs font-bold text-[#0f172a]"
                               >
                                 +
                               </button>
@@ -1427,9 +1427,9 @@ export default function RadianciaSheetEditor({
                         {/* Efeitos & Características essenciais */}
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                           {/* Efeitos */}
-                          <div className="rounded-sm border border-[#cbd5e1] bg-[#f8fafc] p-2.5">
+                          <div className="rounded-sm border border-[#283650] bg-[#121c33] p-2.5">
                             <div className="mb-2 flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-bold uppercase text-[#1e3a8a]">
+                              <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
                                 Efeitos: {ess.efeitos.length} / {caps.maxEfeitos}
                               </span>
                               <div className="flex items-center gap-1.5">
@@ -1448,7 +1448,7 @@ export default function RadianciaSheetEditor({
                                       ],
                                     })
                                   }
-                                  className="rounded-sm border border-[#0f172a] bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold uppercase text-white"
+                                  className="rounded-sm border border-[#334155] bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold uppercase text-white"
                                 >
                                   + Efeito
                                 </button>
@@ -1462,7 +1462,7 @@ export default function RadianciaSheetEditor({
                                   <div
                                     key={ef.id}
                                     className={`flex flex-wrap items-center gap-1.5 rounded-sm border p-1.5 ${
-                                      inactive ? 'border-[#b91c1c]/60 bg-[#fef2f2]' : 'border-[#cbd5e1] bg-white'
+                                      inactive ? 'border-[#ef4444]/60 bg-[#2a1117]' : 'border-[#283650] bg-[#090e1a]'
                                     }`}
                                   >
                                     <input
@@ -1476,7 +1476,7 @@ export default function RadianciaSheetEditor({
                                           ),
                                         })
                                       }
-                                      className="min-w-[120px] flex-1 rounded border border-[#94a3b8] px-2 py-0.5 text-xs font-semibold"
+                                      className="min-w-[120px] flex-1 rounded border border-[#475569] px-2 py-0.5 text-xs font-semibold"
                                     />
                                     <select
                                       value={ef.patamar}
@@ -1489,7 +1489,7 @@ export default function RadianciaSheetEditor({
                                           ),
                                         })
                                       }
-                                      className="rounded border border-[#94a3b8] bg-white px-1.5 py-0.5 text-xs font-semibold"
+                                      className="rounded border border-[#475569] bg-[#090e1a] px-1.5 py-0.5 text-xs font-semibold"
                                     >
                                       {PATAMARES.map(pt => (
                                         <option key={pt} value={pt}>
@@ -1509,7 +1509,7 @@ export default function RadianciaSheetEditor({
                                           efeitos: ess.efeitos.filter(x => x.id !== ef.id),
                                         })
                                       }
-                                      className="text-xs font-bold text-[#64748b] hover:text-[#dc2626]"
+                                      className="text-xs font-bold text-[#94a3b8] hover:text-[#f87171]"
                                     >
                                       ×
                                     </button>
@@ -1520,9 +1520,9 @@ export default function RadianciaSheetEditor({
                           </div>
 
                           {/* Características essenciais */}
-                          <div className="rounded-sm border border-[#cbd5e1] bg-[#f8fafc] p-2.5">
+                          <div className="rounded-sm border border-[#283650] bg-[#121c33] p-2.5">
                             <div className="mb-2 flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-bold uppercase text-[#1e3a8a]">
+                              <span className="text-[11px] font-bold uppercase text-[#93c5fd]">
                                 Características essenciais: {ess.caracteristicas.length} / {caps.maxCaracteristicas}
                               </span>
                               <div className="flex items-center gap-1.5">
@@ -1548,7 +1548,7 @@ export default function RadianciaSheetEditor({
                                       ],
                                     })
                                   }
-                                  className="rounded-sm border border-[#0f172a] bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold uppercase text-white"
+                                  className="rounded-sm border border-[#334155] bg-[#1d4ed8] px-2 py-0.5 text-[10px] font-bold uppercase text-white"
                                 >
                                   + Característica
                                 </button>
@@ -1561,7 +1561,7 @@ export default function RadianciaSheetEditor({
                                   <div
                                     key={car.id}
                                     className={`flex flex-col gap-1.5 rounded-sm border p-2 ${
-                                      inactive ? 'border-[#b91c1c]/60 bg-[#fef2f2]' : 'border-[#cbd5e1] bg-white'
+                                      inactive ? 'border-[#ef4444]/60 bg-[#2a1117]' : 'border-[#283650] bg-[#090e1a]'
                                     }`}
                                   >
                                     <div className="flex flex-wrap items-center gap-1.5">
@@ -1576,7 +1576,7 @@ export default function RadianciaSheetEditor({
                                             ),
                                           })
                                         }
-                                        className="min-w-[110px] flex-1 rounded border border-[#94a3b8] px-2 py-0.5 text-xs font-bold"
+                                        className="min-w-[110px] flex-1 rounded border border-[#475569] px-2 py-0.5 text-xs font-bold"
                                       />
                                       <select
                                         value={car.tipo}
@@ -1589,7 +1589,7 @@ export default function RadianciaSheetEditor({
                                             ),
                                           })
                                         }
-                                        className="rounded border border-[#94a3b8] bg-white px-1.5 py-0.5 text-xs font-semibold"
+                                        className="rounded border border-[#475569] bg-[#090e1a] px-1.5 py-0.5 text-xs font-semibold"
                                       >
                                         <option value="Passiva">Passiva</option>
                                         <option value="Ativa">Ativa</option>
@@ -1608,7 +1608,7 @@ export default function RadianciaSheetEditor({
                                               ),
                                             })
                                           }
-                                          className="w-11 rounded border border-[#94a3b8] px-1 py-0.5 text-center"
+                                          className="w-11 rounded border border-[#475569] px-1 py-0.5 text-center"
                                         />
                                       </label>
                                       {car.tipo === 'Ativa' && (
@@ -1626,7 +1626,7 @@ export default function RadianciaSheetEditor({
                                                 ),
                                               })
                                             }
-                                            className="w-11 rounded border border-[#94a3b8] px-1 py-0.5 text-center"
+                                            className="w-11 rounded border border-[#475569] px-1 py-0.5 text-center"
                                           />
                                         </label>
                                       )}
@@ -1642,7 +1642,7 @@ export default function RadianciaSheetEditor({
                                             caracteristicas: ess.caracteristicas.filter(x => x.id !== car.id),
                                           })
                                         }
-                                        className="text-xs font-bold text-[#64748b] hover:text-[#dc2626]"
+                                        className="text-xs font-bold text-[#94a3b8] hover:text-[#f87171]"
                                       >
                                         ×
                                       </button>
@@ -1658,7 +1658,7 @@ export default function RadianciaSheetEditor({
                                           ),
                                         })
                                       }
-                                      className="w-full rounded border border-[#cbd5e1] px-2 py-1 text-xs"
+                                      className="w-full rounded border border-[#283650] px-2 py-1 text-xs"
                                     />
                                   </div>
                                 );
@@ -1681,15 +1681,15 @@ export default function RadianciaSheetEditor({
                 right={
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`rounded-sm border border-[#0f172a] px-2 py-0.5 font-bold ${
+                      className={`rounded-sm border border-[#334155] px-2 py-0.5 font-bold ${
                         calc.vetorDistributed > calc.vetorAvailable
-                          ? 'bg-[#fee2e2] text-[#991b1b]'
+                          ? 'bg-[#3b121b] text-[#fca5a5]'
                           : 'bg-[#facc15] text-[#0f172a]'
                       }`}
                     >
                       Pontos de Vetor: {calc.vetorDistributed} / {calc.vetorAvailable}
                     </span>
-                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 text-[11px] font-bold text-[#0f172a]">
+                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#f1f5f9]">
                       <span>Treino:</span>
                       <input
                         type="number"
@@ -1701,7 +1701,7 @@ export default function RadianciaSheetEditor({
                   </div>
                 }
               />
-              <p className="mb-3 text-xs font-semibold text-[#475569]">
+              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">
                 Teto de cada Vetor: <b>{calc.vetorCeil}</b> (1 + ⌊nível ÷ 8⌋).
               </p>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -1712,11 +1712,11 @@ export default function RadianciaSheetEditor({
                     <div
                       key={meta.key}
                       className={`flex items-center justify-between gap-3 rounded-sm border-2 p-2.5 ${
-                        over ? 'border-[#b91c1c] bg-[#fef2f2]' : 'border-[#0f172a] bg-white'
+                        over ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 font-['Oswald'] text-sm font-bold uppercase text-[#1e3a8a]">
+                        <div className="flex items-center gap-1.5 font-['Oswald'] text-sm font-bold uppercase text-[#93c5fd]">
                           <span>{meta.label}</span>
                           <SoftBadge
                             active={over}
@@ -1724,7 +1724,7 @@ export default function RadianciaSheetEditor({
                             hint={`Teto de cada Vetor: ${calc.vetorCeil}`}
                           />
                         </div>
-                        <p className="text-xs font-medium text-[#475569]">{meta.describe(val)}</p>
+                        <p className="text-xs font-medium text-[#94a3b8]">{meta.describe(val)}</p>
                       </div>
                       <input
                         type="number"
@@ -1735,7 +1735,7 @@ export default function RadianciaSheetEditor({
                             vetores: { ...data.vetores, [meta.key]: Number(e.target.value) || 0 },
                           })
                         }
-                        className="w-16 rounded-sm border-2 border-[#0f172a] bg-[#fef9c3] px-2 py-1 text-center font-['Oswald'] text-lg font-bold"
+                        className="w-16 rounded-sm border-2 border-[#334155] bg-[#262009] px-2 py-1 text-center font-['Oswald'] text-lg font-bold"
                       />
                     </div>
                   );
@@ -1755,7 +1755,7 @@ export default function RadianciaSheetEditor({
                 color="blue"
                 right={
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-sm border border-[#0f172a] bg-[#facc15] px-2 py-0.5 font-bold text-[#0f172a]">
+                    <span className="rounded-sm border border-[#334155] bg-[#facc15] px-2 py-0.5 font-bold text-[#0f172a]">
                       Traços: {data.tracos.length} / {calc.tracosAvailable}
                     </span>
                     <SoftBadge
@@ -1763,7 +1763,7 @@ export default function RadianciaSheetEditor({
                       text="Acima"
                       hint={`Máximo de referência: 2 + ⌊nível ÷ 2⌋ + treino = ${calc.tracosAvailable}`}
                     />
-                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 text-[11px] font-bold text-[#0f172a]">
+                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#f1f5f9]">
                       <span>Treino:</span>
                       <input
                         type="number"
@@ -1782,14 +1782,14 @@ export default function RadianciaSheetEditor({
                           ],
                         })
                       }
-                      className="inline-flex items-center gap-1 rounded-sm border-2 border-[#0f172a] bg-white px-2 py-0.5 text-xs font-bold uppercase text-[#0f172a]"
+                      className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-0.5 text-xs font-bold uppercase text-[#f1f5f9]"
                     >
                       <Plus size={12} /> Traço
                     </button>
                   </div>
                 }
               />
-              <p className="mb-3 text-xs font-semibold text-[#475569]">Máximo de nível + 1 ({calc.level + 1}).</p>
+              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">Máximo de nível + 1 ({calc.level + 1}).</p>
               <div className="flex flex-col gap-3">
                 {data.tracos.map(item => {
                   const aboveLevel = Number(item.nivelMinimo || 0) > calc.level;
@@ -1797,7 +1797,7 @@ export default function RadianciaSheetEditor({
                     <div
                       key={item.id}
                       className={`rounded-sm border-2 p-3 ${
-                        aboveLevel ? 'border-[#b91c1c] bg-[#fef2f2]' : 'border-[#0f172a] bg-white'
+                        aboveLevel ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
                       }`}
                     >
                       <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-12">
@@ -1835,7 +1835,7 @@ export default function RadianciaSheetEditor({
                                 ),
                               })
                             }
-                            className="w-14 rounded-sm border-2 border-[#0f172a] bg-white px-1.5 py-1 text-center text-xs font-bold"
+                            className="w-14 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-1 text-center text-xs font-bold"
                           />
                           <SoftBadge
                             active={aboveLevel}
@@ -1847,7 +1847,7 @@ export default function RadianciaSheetEditor({
                             onClick={() =>
                               updateRadiancia({ tracos: data.tracos.filter(x => x.id !== item.id) })
                             }
-                            className="ml-auto rounded border border-[#0f172a] bg-[#fee2e2] p-1 text-[#991b1b]"
+                            className="ml-auto rounded border border-[#334155] bg-[#3b121b] p-1 text-[#fca5a5]"
                           >
                             <Trash2 size={13} />
                           </button>
@@ -1892,7 +1892,7 @@ export default function RadianciaSheetEditor({
                 color="red"
                 right={
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-sm border border-[#0f172a] bg-[#facc15] px-2 py-0.5 font-bold text-[#0f172a]">
+                    <span className="rounded-sm border border-[#334155] bg-[#facc15] px-2 py-0.5 font-bold text-[#0f172a]">
                       Talentos: {data.talentos.length} / {calc.talentosAvailable}
                     </span>
                     <SoftBadge
@@ -1900,7 +1900,7 @@ export default function RadianciaSheetEditor({
                       text="Acima"
                       hint={`Máximo de referência: 1 + ⌊(nível − 1) ÷ 2⌋ + treino = ${calc.talentosAvailable}`}
                     />
-                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 text-[11px] font-bold text-[#0f172a]">
+                    <label className="inline-flex items-center gap-1 rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#f1f5f9]">
                       <span>Treino:</span>
                       <input
                         type="number"
@@ -1919,14 +1919,14 @@ export default function RadianciaSheetEditor({
                           ],
                         })
                       }
-                      className="inline-flex items-center gap-1 rounded-sm border-2 border-[#0f172a] bg-white px-2 py-0.5 text-xs font-bold uppercase text-[#0f172a]"
+                      className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2 py-0.5 text-xs font-bold uppercase text-[#f1f5f9]"
                     >
                       <Plus size={12} /> Talento
                     </button>
                   </div>
                 }
               />
-              <p className="mb-3 text-xs font-semibold text-[#475569]">Máximo de nível + 1 ({calc.level + 1}).</p>
+              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">Máximo de nível + 1 ({calc.level + 1}).</p>
               <div className="flex flex-col gap-3">
                 {data.talentos.map(item => {
                   const aboveLevel = Number(item.nivelMinimo || 0) > calc.level;
@@ -1934,7 +1934,7 @@ export default function RadianciaSheetEditor({
                     <div
                       key={item.id}
                       className={`rounded-sm border-2 p-3 ${
-                        aboveLevel ? 'border-[#b91c1c] bg-[#fef2f2]' : 'border-[#0f172a] bg-white'
+                        aboveLevel ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
                       }`}
                     >
                       <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-12">
@@ -1976,7 +1976,7 @@ export default function RadianciaSheetEditor({
                                 ),
                               })
                             }
-                            className="w-14 rounded-sm border-2 border-[#0f172a] bg-white px-1.5 py-1 text-center text-xs font-bold"
+                            className="w-14 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-1 text-center text-xs font-bold"
                           />
                           <SoftBadge
                             active={aboveLevel}
@@ -1988,7 +1988,7 @@ export default function RadianciaSheetEditor({
                             onClick={() =>
                               updateRadiancia({ talentos: data.talentos.filter(x => x.id !== item.id) })
                             }
-                            className="ml-auto rounded border border-[#0f172a] bg-[#fee2e2] p-1 text-[#991b1b]"
+                            className="ml-auto rounded border border-[#334155] bg-[#3b121b] p-1 text-[#fca5a5]"
                           >
                             <Trash2 size={13} />
                           </button>
@@ -2036,7 +2036,7 @@ export default function RadianciaSheetEditor({
               color="red"
               right={
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-sm border border-[#0f172a] bg-white px-2 py-0.5 text-xs font-bold text-[#991b1b]">
+                  <span className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-xs font-bold text-[#fca5a5]">
                     PV perdidos por Fratura: −{calc.effectivePvFratura} · PE: −{calc.effectivePeFratura}
                   </span>
                   <button
@@ -2051,7 +2051,7 @@ export default function RadianciaSheetEditor({
                       };
                       updateRadiancia({ fraturas: [...data.fraturas, next] });
                     }}
-                    className="inline-flex items-center gap-1 rounded-sm border-2 border-[#0f172a] bg-[#facc15] px-2.5 py-1 text-xs font-bold uppercase text-[#0f172a]"
+                    className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#facc15] px-2.5 py-1 text-xs font-bold uppercase text-[#0f172a]"
                   >
                     <Plus size={12} /> Fratura
                   </button>
@@ -2081,7 +2081,7 @@ export default function RadianciaSheetEditor({
             </div>
 
             {data.fraturas.length === 0 ? (
-              <div className="rounded-sm border-2 border-dashed border-[#94a3b8] p-6 text-center text-sm font-medium text-[#64748b]">
+              <div className="rounded-sm border-2 border-dashed border-[#475569] p-6 text-center text-sm font-medium text-[#94a3b8]">
                 Nenhuma Fratura anotada.
               </div>
             ) : (
@@ -2097,8 +2097,8 @@ export default function RadianciaSheetEditor({
                   return (
                     <div
                       key={idx}
-                      className={`grid grid-cols-1 items-center gap-2 rounded-sm border-2 border-[#0f172a] p-2.5 sm:grid-cols-12 ${
-                        f.recuperada ? 'bg-[#e2e8f0] opacity-70' : 'bg-white'
+                      className={`grid grid-cols-1 items-center gap-2 rounded-sm border-2 border-[#334155] p-2.5 sm:grid-cols-12 ${
+                        f.recuperada ? 'bg-[#1b2740] opacity-70' : 'bg-[#090e1a]'
                       }`}
                     >
                       <select
@@ -2130,7 +2130,7 @@ export default function RadianciaSheetEditor({
                               ),
                             })
                           }
-                          className="w-14 rounded-sm border-2 border-[#0f172a] bg-white px-1.5 py-1 text-center text-xs font-bold"
+                          className="w-14 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-1 text-center text-xs font-bold"
                         />
                       </label>
                       <div className="sm:col-span-4">
@@ -2148,7 +2148,7 @@ export default function RadianciaSheetEditor({
                           className={`${FIELD_CLASS} ${f.recuperada ? 'line-through' : ''}`}
                         />
                         {autoTag && (
-                          <span className={`mt-1 block text-[11px] font-bold text-[#991b1b] ${f.recuperada ? 'line-through' : ''}`}>
+                          <span className={`mt-1 block text-[11px] font-bold text-[#fca5a5] ${f.recuperada ? 'line-through' : ''}`}>
                             Calculado: {autoTag}
                           </span>
                         )}
@@ -2176,7 +2176,7 @@ export default function RadianciaSheetEditor({
                               fraturas: data.fraturas.filter((_, i) => i !== idx),
                             })
                           }
-                          className="rounded border border-[#0f172a] bg-[#fee2e2] p-1.5 text-[#991b1b]"
+                          className="rounded border border-[#334155] bg-[#3b121b] p-1.5 text-[#fca5a5]"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -2218,7 +2218,7 @@ export default function RadianciaSheetEditor({
                         ],
                       })
                     }
-                    className="inline-flex items-center gap-1 rounded-sm border-2 border-[#0f172a] bg-[#facc15] px-2.5 py-1 text-xs font-bold uppercase text-[#0f172a]"
+                    className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#facc15] px-2.5 py-1 text-xs font-bold uppercase text-[#0f172a]"
                   >
                     <Plus size={12} /> Item
                   </button>
@@ -2316,7 +2316,7 @@ export default function RadianciaSheetEditor({
                                 ),
                               })
                             }
-                            className="w-full rounded-sm border-2 border-[#0f172a] bg-white px-1 py-1 text-center text-xs font-bold"
+                            className="w-full rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1 py-1 text-center text-xs font-bold"
                           />
                         </label>
                         <label className="flex items-center gap-1 text-xs font-bold sm:col-span-1">
@@ -2332,7 +2332,7 @@ export default function RadianciaSheetEditor({
                                 ),
                               })
                             }
-                            className="w-full rounded-sm border-2 border-[#0f172a] bg-white px-1 py-1 text-center text-xs font-bold"
+                            className="w-full rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1 py-1 text-center text-xs font-bold"
                           />
                         </label>
                         <label className="flex items-center gap-1 text-xs font-bold sm:col-span-1">
@@ -2348,7 +2348,7 @@ export default function RadianciaSheetEditor({
                                 ),
                               })
                             }
-                            className="w-full rounded-sm border-2 border-[#0f172a] bg-white px-1 py-1 text-center text-xs font-bold"
+                            className="w-full rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1 py-1 text-center text-xs font-bold"
                           />
                         </label>
                         <div className="flex justify-end sm:col-span-1">
@@ -2357,7 +2357,7 @@ export default function RadianciaSheetEditor({
                             onClick={() =>
                               updateRadiancia({ itens: (data.itens || []).filter(x => x.id !== it.id) })
                             }
-                            className="rounded border border-[#0f172a] bg-[#fee2e2] p-1.5 text-[#991b1b]"
+                            className="rounded border border-[#334155] bg-[#3b121b] p-1.5 text-[#fca5a5]"
                           >
                             <Trash2 size={13} />
                           </button>
@@ -2401,13 +2401,13 @@ export default function RadianciaSheetEditor({
                       };
                       updateRadiancia({ itensForjados: [...data.itensForjados, next] });
                     }}
-                    className="inline-flex items-center gap-1 rounded-sm border-2 border-[#0f172a] bg-white px-2.5 py-1 text-xs font-bold uppercase text-[#0f172a]"
+                    className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2.5 py-1 text-xs font-bold uppercase text-[#f1f5f9]"
                   >
                     <Hammer size={12} /> Item Forjado
                   </button>
                 }
               />
-              <p className="mb-3 text-xs font-semibold text-[#475569]">
+              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">
                 Referência: máximo de ⌈valor da Essência ÷ 3⌉ itens forjados por Essência, preço até 50 × valor da Essência ($).
               </p>
               <div className="flex flex-col gap-2.5">
@@ -2432,7 +2432,7 @@ export default function RadianciaSheetEditor({
                     <div
                       key={fi.id}
                       className={`grid grid-cols-1 items-center gap-2 rounded-sm border-2 p-2.5 sm:grid-cols-12 ${
-                        overCount || overPrice ? 'border-[#b91c1c] bg-[#fef2f2]' : 'border-[#0f172a] bg-white'
+                        overCount || overPrice ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
                       }`}
                     >
                       <input
@@ -2524,7 +2524,7 @@ export default function RadianciaSheetEditor({
                               itensForjados: data.itensForjados.filter(x => x.id !== fi.id),
                             })
                           }
-                          className="rounded border border-[#0f172a] bg-[#fee2e2] p-1.5 text-[#991b1b]"
+                          className="rounded border border-[#334155] bg-[#3b121b] p-1.5 text-[#fca5a5]"
                         >
                           <Trash2 size={13} />
                         </button>
