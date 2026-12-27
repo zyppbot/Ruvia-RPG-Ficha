@@ -45,6 +45,7 @@ export const SUPPLEMENT_TO_OFICINA_PAGE: Record<Exclude<CharacterSupplement, 'na
   'portadores-milagres': 'portadores',
   eidos: 'eidos',
   'phantom-signal': 'phantom-signal',
+  radiancia: 'radiancia',
 };
 
 export const OFICINA_PAGE_TO_SUPPLEMENT: Record<string, Exclude<CharacterSupplement, 'nave'>> = {
@@ -57,6 +58,7 @@ export const OFICINA_PAGE_TO_SUPPLEMENT: Record<string, Exclude<CharacterSupplem
   portadores: 'portadores-milagres',
   eidos: 'eidos',
   'phantom-signal': 'phantom-signal',
+  radiancia: 'radiancia',
 };
 
 const SUPPLEMENT_LABEL: Record<string, string> = {
@@ -69,6 +71,7 @@ const SUPPLEMENT_LABEL: Record<string, string> = {
   'portadores-milagres': 'Portadores de Milagres',
   eidos: 'Eidos',
   'phantom-signal': 'Phantom Signal',
+  radiancia: 'Radiância',
 };
 
 const EIDOS_CAT_TO_ID: Record<string, string> = {
@@ -189,6 +192,8 @@ function inferPageFromCalc(calc: string): string {
   if (calc.startsWith('nr-')) return 'nova-ruvia';
   if (calc.startsWith('pm-')) return 'portadores';
   if (calc.startsWith('ei-')) return 'eidos';
+  if (calc.startsWith('ps-')) return 'phantom-signal';
+  if (calc.startsWith('ra')) return 'radiancia';
   return '';
 }
 
@@ -651,6 +656,48 @@ export function importOrvCodeIntoCharacter(character: CharacterSheet, rawCode: s
         message: `Hack "${hack.name}" adicionado à Biblioteca de hacks.`,
       };
     }
+  }
+
+  // Radiância
+  if (currentSupp === 'radiancia') {
+    const sd = character.supplementData || {};
+    const ra = { ...(sd.radiancia || {}) } as NonNullable<typeof sd.radiancia>;
+    if (payload.c === 'ra-item' || payload.c === 'raItem') {
+      const partRaw = String(entry.parte || s.parte || 'Nenhuma');
+      const legalRaw = String(entry.legalidade || meta.legalidade || s.leg || 'L').toUpperCase();
+      const leg = legalRaw === 'R' || legalRaw === 'I' ? legalRaw : 'L';
+      const newItem = {
+        id: crypto.randomUUID(),
+        nome: name,
+        parte: (['Cabeça', 'Torso', 'Pernas', 'Pés', 'Mão', 'Nenhuma'].includes(partRaw) ? partRaw : 'Nenhuma') as any,
+        legalidade: leg as any,
+        preco: Number(entry.preco ?? meta.preco ?? 0),
+        defesa: Number(entry.defesa ?? meta.defesa ?? s.def ?? 0),
+        rd: Number(entry.rd ?? meta.rd ?? s.rd ?? 0),
+        descricao: String(entry.descricao || description),
+        orvCode: cleanCode,
+      };
+      return {
+        ok: true,
+        updates: {
+          supplementData: {
+            ...sd,
+            radiancia: {
+              ...ra,
+              itens: [...(Array.isArray(ra.itens) ? ra.itens : []), newItem],
+            },
+          },
+        },
+        message: `Item "${newItem.nome}" enviado para o Inventário de Radiância.`,
+      };
+    }
+    return {
+      ok: true,
+      updates: {
+        notes: [character.notes, `[${name}]\n${description}`].filter(Boolean).join('\n\n'),
+      },
+      message: `Criação "${name}" adicionada às anotações da ficha.`,
+    };
   }
 
   // Default: Módulo Básico, Quatro Elementos, Infames Condutores, Fading Humans, Nova Rúvia (nr-enc) -> Inventory

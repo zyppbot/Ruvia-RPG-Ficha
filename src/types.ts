@@ -59,7 +59,124 @@ export type CharacterSupplement =
   | 'portadores-milagres'
   | 'eidos'
   | 'phantom-signal'
+  | 'radiancia'
   | 'nave';
+
+export type RadianciaAttrKey = keyof CharacterAttributes;
+export type RadianciaPatamar = 'Leve' | 'Intermediário' | 'Pesado' | 'Poderoso' | 'Extremo';
+export type RadianciaPart = 'Cabeça' | 'Torso' | 'Pernas' | 'Pés' | 'Mão' | 'Nenhuma';
+export type RadianciaLegality = 'L' | 'R' | 'I';
+
+export interface RadianciaEssenciaEfeito {
+  id: string;
+  nome: string;
+  patamar: RadianciaPatamar;
+}
+
+export interface RadianciaCaracteristicaEssencial {
+  id: string;
+  nome: string;
+  tipo: 'Passiva' | 'Ativa';
+  requisito: number;
+  peCost: number;
+  descricao: string;
+}
+
+export interface RadianciaEssencia {
+  id: string;
+  nome: string;
+  tipos: string[];
+  valor: number;
+  recebidos: number;
+  efeitos: RadianciaEssenciaEfeito[];
+  caracteristicas: RadianciaCaracteristicaEssencial[];
+}
+
+export interface RadianciaVetores {
+  impacto: number;
+  alcance: number;
+  amplitude: number;
+  imposicao: number;
+  persistencia: number;
+  multiplicidade: number;
+}
+
+export interface RadianciaTracoTalento {
+  id: string;
+  nome: string;
+  grupo: string;
+  nivelMinimo: number;
+  requisito: string;
+  efeito: string;
+}
+
+export interface RadianciaFratura {
+  id?: string;
+  nome: string;
+  nivelAnotado: number;
+  perdido: string;
+  recuperada: boolean;
+}
+
+export interface RadianciaInventoryItem {
+  id: string;
+  nome: string;
+  parte: RadianciaPart;
+  legalidade: RadianciaLegality;
+  preco: number;
+  defesa?: number;
+  rd?: number;
+  descricao: string;
+  orvCode?: string;
+}
+
+export interface RadianciaItemForjado {
+  id: string;
+  nome: string;
+  essenciaId: string;
+  essenciaNome: string;
+  preco: number;
+}
+
+export interface RadianciaSheetData {
+  fonte: string;
+  inatoChoiceAttr: RadianciaAttrKey;
+  fonteHabilidadeNome: string;
+  fonteHabilidadeDesc: string;
+  jaMorriUsada: boolean;
+  profissao: string;
+  renda: number;
+  pvTreino: number;
+  peTreino: number;
+  pvEsforco: number;
+  peEsforco: number;
+  pvFratura: number;
+  peFratura: number;
+  pvBonus?: number;
+  peBonus?: number;
+  defesaBonus?: number;
+  movBonus?: number;
+  marcasAlmaBonus?: number;
+  limiteGrausBonus?: number;
+  ptExtras?: number;
+  essenciaTreino?: number;
+  vetorTreino?: number;
+  tracosTreino?: number;
+  talentosTreino?: number;
+  respirosUsados?: number;
+  skillBonus?: Record<string, number>;
+  essencias: RadianciaEssencia[];
+  vetores: RadianciaVetores;
+  tracos: RadianciaTracoTalento[];
+  talentos: RadianciaTracoTalento[];
+  fraturas: RadianciaFratura[];
+  reputacao: string;
+  identidade: string;
+  dinheiro?: number;
+  recursos?: number;
+  itens?: RadianciaInventoryItem[];
+  itensForjados: RadianciaItemForjado[];
+}
 
 export type EidosOrigin = 'Mago de Casta' | 'Insurgente' | 'Mago Artificial';
 export type EidosItemCategory = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -646,6 +763,7 @@ export interface SupplementData {
   destransformed?: boolean;
   eidos?: EidosSheetData;
   phantomSignal?: PhantomSignalSheetData;
+  radiancia?: RadianciaSheetData;
 }
 
 export interface CharacterSheet {

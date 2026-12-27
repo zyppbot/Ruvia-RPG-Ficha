@@ -35,6 +35,7 @@ const SUPPLEMENT_DOT: Record<string, string> = {
   'portadores-milagres': 'bg-emerald-400',
   eidos: 'bg-violet-400',
   'phantom-signal': 'bg-[#4be7ff]',
+  radiancia: 'bg-[#facc15]',
   nave: 'bg-sky-300',
 };
 

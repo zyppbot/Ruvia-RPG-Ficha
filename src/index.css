@@ -2,6 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Patrick+Hand&family=Philosopher:wght@400;700&family=Raleway:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 
@@ -945,4 +946,55 @@
   .phantom-glitch::after {
     animation: none;
   }
+}
+
+/* ==================== RADIÂNCIA (Comic Superhero Sheet & Card Theme) ==================== */
+.radiancia-sheet {
+  color: #0f172a;
+  background-color: #eef3fb;
+  background-image:
+    radial-gradient(rgba(29, 78, 216, 0.11) 1.25px, transparent 1.25px),
+    linear-gradient(135deg, rgba(250, 204, 21, 0.16) 0%, transparent 32%, transparent 72%, rgba(220, 38, 38, 0.14) 100%);
+  background-size: 14px 14px, 100% 100%;
+  font-family: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.radiancia-panel {
+  border: 2px solid #0f172a;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #0f172a;
+}
+
+.radiancia-subpanel {
+  border: 2px solid #0f172a;
+  background: #f8fafc;
+  box-shadow: 2px 2px 0 #0f172a;
+}
+
+.character-card[data-supplement="radiancia"] {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #0f172a;
+  background:
+    radial-gradient(rgba(29, 78, 216, 0.12) 1.2px, transparent 1.2px),
+    linear-gradient(155deg, #ffffff 0%, #f1f5ff 68%, #fef9c3 100%);
+  background-size: 10px 10px, 100% 100%;
+  color: #0f172a;
+  font-family: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  box-shadow: 4px 4px 0 #0f172a;
+}
+
+.character-card[data-supplement="radiancia"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #1d4ed8 0%, #facc15 50%, #dc2626 100%);
+}
+
+.character-card[data-supplement="radiancia"]:hover {
+  border-color: #1d4ed8;
+  box-shadow: 6px 6px 0 #1d4ed8;
 }

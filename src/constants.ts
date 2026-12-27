@@ -16,6 +16,70 @@ export const SUPPLEMENT_OPTIONS = [
   { value: 'portadores-milagres', label: 'Personagem do Suplemento Portadores de Milagres' },
   { value: 'eidos', label: 'Personagem do Suplemento Eidos' },
   { value: 'phantom-signal', label: 'Personagem do Suplemento Phantom Signal' },
+  { value: 'radiancia', label: 'Personagem do Suplemento Radiância' },
+] as const;
+
+export const RADIANCIA_FONTES = [
+  { name: 'Inato', mods: { vigor: 1, expressao: 1 }, hasChoice: true, pvBase: 6, peBase: 3, skBase: 3, abilityName: 'Sangue Desperto' },
+  { name: 'Cobaia', mods: { vigor: 2, forca: 1 }, pvBase: 8, peBase: 2, skBase: 2, abilityName: 'Recalibração' },
+  { name: 'Acidente', mods: { expressao: 2, vigor: 1 }, pvBase: 5, peBase: 5, skBase: 2, abilityName: 'Sobrecarga' },
+  { name: 'Blindado', mods: { intelecto: 2, destreza: 1 }, pvBase: 5, peBase: 3, skBase: 4, abilityName: 'Oficina' },
+  { name: 'Construto', mods: { intelecto: 2, vigor: 2, carisma: -1 }, pvBase: 7, peBase: 2, skBase: 3, abilityName: 'Reconstrução' },
+  { name: 'Ápice Humano', mods: { forca: 1, destreza: 1, intelecto: 1 }, pvBase: 6, peBase: 1, skBase: 5, abilityName: 'Disciplina' },
+  { name: 'Arcano', mods: { expressao: 2, intelecto: 1 }, pvBase: 4, peBase: 5, skBase: 3, abilityName: 'Ritual' },
+  { name: 'Divino', mods: { forca: 1, carisma: 1, expressao: 1 }, pvBase: 6, peBase: 4, skBase: 2, abilityName: 'Graça' },
+  { name: 'Ressurgido', mods: { vigor: 2, expressao: 1 }, pvBase: 8, peBase: 2, skBase: 2, abilityName: 'Já Morri Uma Vez' },
+  { name: 'Alienígena', mods: { forca: 2, vigor: 1 }, pvBase: 8, peBase: 1, skBase: 3, abilityName: 'Fisiologia Estranha' },
+  { name: 'Simbionte', mods: { forca: 1, destreza: 1, vigor: 1 }, pvBase: 7, peBase: 3, skBase: 2, abilityName: 'Fome do Simbionte' },
+  { name: 'Portador de Artefato', mods: { expressao: 2, carisma: 1 }, pvBase: 4, peBase: 6, skBase: 2, abilityName: 'Ressonância' },
+] as const;
+
+export const RADIANCIA_PROFISSOES = [
+  { name: 'Estudante', renda: 10, skills: ['Conhecimento', 'Ciências'] as const },
+  { name: 'Religioso', renda: 15, skills: ['Teologia', 'Intuição'] as const },
+  { name: 'Entregador', renda: 15, skills: ['Direção', 'Manha'] as const },
+  { name: 'Atendente', renda: 15, skills: ['Diplomacia', 'Atuação'] as const },
+  { name: 'Artista', renda: 20, skills: ['Atuação', 'Cultura'] as const },
+  { name: 'Segurança', renda: 20, skills: ['Luta', 'Percepção'] as const },
+  { name: 'Mecânico', renda: 25, skills: ['Engenharia', 'Direção'] as const },
+  { name: 'Professor', renda: 25, skills: ['Conhecimento', 'Diplomacia'] as const },
+  { name: 'Criminoso', renda: 25, skills: ['Ladinagem', 'Furtividade'] as const },
+  { name: 'Policial', renda: 30, skills: ['Pontaria', 'Intimidação'] as const },
+  { name: 'Bombeiro', renda: 30, skills: ['Atletismo', 'Medicina'] as const },
+  { name: 'Enfermeiro', renda: 30, skills: ['Medicina', 'Intuição'] as const },
+  { name: 'Jornalista', renda: 30, skills: ['Percepção', 'Diplomacia'] as const },
+  { name: 'Detetive particular', renda: 30, skills: ['Percepção', 'Manha'] as const },
+  { name: 'Atleta', renda: 30, skills: ['Atletismo', 'Acrobacia'] as const },
+  { name: 'Militar', renda: 35, skills: ['Pontaria', 'Tática'] as const },
+  { name: 'Programador', renda: 35, skills: ['Computação', 'Ciências'] as const },
+  { name: 'Advogado', renda: 45, skills: ['Burocracia', 'Política'] as const },
+  { name: 'Engenheiro', renda: 45, skills: ['Engenharia', 'Ciências'] as const },
+  { name: 'Cientista', renda: 45, skills: ['Ciências', 'Computação'] as const },
+  { name: 'Médico', renda: 50, skills: ['Medicina', 'Ciências'] as const },
+  { name: 'Empresário', renda: 60, skills: ['Diplomacia', 'Política'] as const },
+  { name: 'Herdeiro', renda: 60, skills: ['Cultura', 'Jogatina'] as const },
+  { name: 'Nenhuma', renda: 0, skills: [] as const },
+] as const;
+
+export const RADIANCIA_DAMAGE_PHYSICAL = ['Cortante', 'Perfurante', 'Concussivo'] as const;
+export const RADIANCIA_DAMAGE_SPECIAL = [
+  'Fogo', 'Frio', 'Elétrico', 'Ácido', 'Tóxico', 'Sônico',
+  'Radiante', 'Sombrio', 'Necrótico', 'Psíquico', 'Gravitacional', 'Cósmico', 'Arcano',
+] as const;
+
+export const RADIANCIA_FRATURAS = [
+  'Nocaute',
+  'Costela Partida',
+  'Nervo Queimado',
+  'Memória Rasgada',
+  'Vetor Trincado',
+  'Essência Rachada',
+  'Corpo Partido',
+  'Fratura Dupla',
+  'Morrendo',
+  'Morrendo e Ferido',
+  'À Beira',
+  'Morte',
 ] as const;
 
 export const PHANTOM_ORIGINS = [
