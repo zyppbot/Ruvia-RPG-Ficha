@@ -795,38 +795,40 @@ export default function RadianciaSheetEditor({
                       className={FIELD_CLASS}
                     />
                   </label>
-                  <div className={LABEL_CLASS} title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda">
-                    <span>PV perdidos por Esforço</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="flex-1 rounded-sm border-2 border-[#334155] bg-[#2a1117] px-2.5 py-1.5 text-center font-['Oswald'] text-sm font-bold text-[#fca5a5]">
-                        −{data.pvEsforco}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => updateRadiancia({ pvEsforco: Number(data.pvEsforco || 0) + 1 })}
-                        title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda"
-                        className="rounded-sm border-2 border-[#334155] bg-[#dc2626] px-2.5 py-1.5 font-bold text-white shadow-[1px_1px_0_#020617] hover:bg-[#ef4444]"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  <div className={LABEL_CLASS} title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda">
-                    <span>PE perdidos por Esforço</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="flex-1 rounded-sm border-2 border-[#334155] bg-[#2a1117] px-2.5 py-1.5 text-center font-['Oswald'] text-sm font-bold text-[#fca5a5]">
-                        −{data.peEsforco}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => updateRadiancia({ peEsforco: Number(data.peEsforco || 0) + 1 })}
-                        title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda"
-                        className="rounded-sm border-2 border-[#334155] bg-[#dc2626] px-2.5 py-1.5 font-bold text-white shadow-[1px_1px_0_#020617] hover:bg-[#ef4444]"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
+                  {([
+                    { key: 'pvEsforco', label: 'PV perdidos por Esforço' },
+                    { key: 'peEsforco', label: 'PE perdidos por Esforço' },
+                  ] as const).map(item => {
+                    const val = Number(data[item.key] || 0);
+                    return (
+                      <div key={item.key} className={LABEL_CLASS} title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda">
+                        <span>{item.label}</span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            aria-label={`Diminuir ${item.label}`}
+                            onClick={() => updateRadiancia({ [item.key]: Math.max(0, val - 1) })}
+                            title="Remover 1 ponto de Esforço (correção)"
+                            className="rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2.5 py-1.5 font-bold text-[#f1f5f9] shadow-[1px_1px_0_#020617] hover:bg-[#1e293b]"
+                          >
+                            −
+                          </button>
+                          <span className="flex-1 rounded-sm border-2 border-[#334155] bg-[#2a1117] px-2 py-1.5 text-center font-['Oswald'] text-sm font-bold text-[#fca5a5]">
+                            −{val}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Aumentar ${item.label}`}
+                            onClick={() => updateRadiancia({ [item.key]: val + 1 })}
+                            title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda"
+                            className="rounded-sm border-2 border-[#334155] bg-[#dc2626] px-2.5 py-1.5 font-bold text-white shadow-[1px_1px_0_#020617] hover:bg-[#ef4444]"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
                 <p className="mt-1.5 text-[11px] font-medium text-[#94a3b8]">
                   Esforço: só Treinar Vitalidade e Treinar Energia cobrem essa perda. Perdas por Fratura: PV −{calc.effectivePvFratura} / PE −{calc.effectivePeFratura}.
