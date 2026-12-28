@@ -1255,8 +1255,8 @@ export default function App() {
 
     const prev = prevMaxStats[charId];
 
-    if (!prev) {
-      // First time seeing this character in this session or after focus
+    if (!prev || activeCharacter.supplement === 'radiancia') {
+      // First time seeing this character in this session or Radiância manual max edits
       skipNextMaxStatsDeltaRef.current.delete(charId);
       setPrevMaxStats(p => ({ ...p, [charId]: { pv: currentMaxPV, pm: currentMaxPM } }));
       return;

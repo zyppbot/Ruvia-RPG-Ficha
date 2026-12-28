@@ -146,6 +146,7 @@ export function createDefaultRadianciaData(): RadianciaSheetData {
     movBonus: 0,
     marcasAlmaBonus: 0,
     limiteGrausBonus: 0,
+    limiteCalibracaoBonus: 0,
     ptExtras: 0,
     essenciaTreino: 0,
     vetorTreino: 0,
@@ -283,25 +284,22 @@ export function computeRadianciaStats(character: CharacterSheet) {
   };
 
   // Status (rounding at the end, UP except where noted)
-  const pvMax = Math.max(
-    1,
+  const pvFormulaMax =
     Math.ceil(fonteObj.pvBase * level + (totalAttrs.vigor * 2 + totalAttrs.forca) / 3) +
-      Number(data.pvTreino || 0) -
-      Number(data.pvEsforco || 0) -
-      effectivePvFratura +
-      Number(data.pvBonus || 0)
-  );
-  const peMax = Math.max(
-    0,
+    Number(data.pvTreino || 0) -
+    Number(data.pvEsforco || 0) -
+    effectivePvFratura;
+  const pvMax = Math.max(1, pvFormulaMax + Number(data.pvBonus || 0));
+
+  const peFormulaMax =
     Math.ceil(
       fonteObj.peBase * level +
         (totalAttrs.expressao * 7 + totalAttrs.carisma * 2 + totalAttrs.intelecto * 2 + totalAttrs.vigor) / 12
     ) +
-      Number(data.peTreino || 0) -
-      Number(data.peEsforco || 0) -
-      effectivePeFratura +
-      Number(data.peBonus || 0)
-  );
+    Number(data.peTreino || 0) -
+    Number(data.peEsforco || 0) -
+    effectivePeFratura;
+  const peMax = Math.max(0, peFormulaMax + Number(data.peBonus || 0));
   const defense =
     Math.ceil(8 + totalAttrs.destreza + level / 3 + (totalAttrs.vigor * 2 + totalAttrs.forca) / 3) +
     defesaItens +
@@ -320,7 +318,7 @@ export function computeRadianciaStats(character: CharacterSheet) {
 
   const limiteGraus = 1 + Math.floor(level / 10) + Number(data.limiteGrausBonus || 0);
   const calibrationBonus = data.fonte === 'Portador de Artefato' || hasTraco('Calibrador') ? 1 : 0;
-  const limiteCalibracao = limiteGraus + calibrationBonus;
+  const limiteCalibracao = limiteGraus + calibrationBonus + Number(data.limiteCalibracaoBonus || 0);
 
   const maxRespiros = hasTraco('Recuperação Rápida') ? 3 : 2;
   const respirosUsados = Number(data.respirosUsados || 0);
@@ -359,8 +357,10 @@ export function computeRadianciaStats(character: CharacterSheet) {
     effectivePvFratura,
     effectivePeFratura,
     defesaItens,
+    pvFormulaMax,
     pvMax,
     pvCurrent,
+    peFormulaMax,
     peMax,
     peCurrent,
     defense,

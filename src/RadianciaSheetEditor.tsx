@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   DollarSign,
   Download,
-  Hammer,
   Heart,
   Plus,
   Share2,
@@ -39,7 +38,6 @@ import type {
   RadianciaEssenciaEfeito,
   RadianciaFratura,
   RadianciaInventoryItem,
-  RadianciaItemForjado,
   RadianciaLegality,
   RadianciaPart,
   RadianciaPatamar,
@@ -116,15 +114,17 @@ function ComicSectionHeader({
   right,
 }: {
   title: string;
-  color?: 'blue' | 'red' | 'gold';
+  color?: 'blue' | 'red' | 'gold' | 'green';
   right?: ReactNode;
 }) {
   const bg =
     color === 'red'
       ? 'bg-[#dc2626] text-white'
-      : color === 'gold'
-        ? 'bg-[#facc15] text-[#0f172a]'
-        : 'bg-[#1d4ed8] text-white';
+      : color === 'green'
+        ? 'bg-[#15803d] text-white'
+        : color === 'gold'
+          ? 'bg-[#facc15] text-[#0f172a]'
+          : 'bg-[#1d4ed8] text-white';
   return (
     <div className={`mb-3 flex flex-wrap items-center justify-between gap-2 rounded-sm border-2 border-[#334155] px-3 py-1.5 shadow-[2px_2px_0_#020617] ${bg}`}>
       <h2 className="font-['Oswald'] text-sm font-bold uppercase tracking-wider">{title}</h2>
@@ -257,21 +257,19 @@ export default function RadianciaSheetEditor({
   };
 
   const updateSkillPT = (skillName: string, value: number) => {
-    onChange({
-      skillTraining: {
-        ...(character.skillTraining || {}),
-        [skillName]: value,
-      },
-    });
-  };
-
-  const updateSkillManualBonus = (skillName: string, value: number) => {
-    updateRadiancia({
-      skillBonus: {
-        ...(data.skillBonus || {}),
-        [skillName]: value,
-      },
-    });
+    const nextSkillBonus = { ...(data.skillBonus || {}) };
+    if (skillName in nextSkillBonus) {
+      delete nextSkillBonus[skillName];
+    }
+    updateRadiancia(
+      { skillBonus: nextSkillBonus },
+      {
+        skillTraining: {
+          ...(character.skillTraining || {}),
+          [skillName]: value,
+        },
+      }
+    );
   };
 
   const updateEssencia = (id: string, patch: Partial<RadianciaEssencia>) => {
@@ -355,7 +353,7 @@ export default function RadianciaSheetEditor({
               <button
                 type="button"
                 onClick={onShare}
-                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#334155] bg-[#dc2626] px-3 py-1.5 text-xs font-bold uppercase text-white shadow-[2px_2px_0_#020617] hover:bg-[#ef4444]"
+                className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#334155] bg-[#15803d] px-3 py-1.5 text-xs font-bold uppercase text-white shadow-[2px_2px_0_#020617] hover:bg-[#16a34a]"
               >
                 <Share2 size={14} /> Compartilhar
               </button>
@@ -424,11 +422,11 @@ export default function RadianciaSheetEditor({
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* PV + PE Bars */}
             <div className="flex flex-col gap-3 lg:col-span-8">
-              {/* PV Bar (branco frio / alerta vermelho quando 0) */}
-              <div className={`rounded-sm border-2 border-[#334155] p-2.5 shadow-[2px_2px_0_#020617] ${isBroken ? 'bg-[#3b121b]' : 'bg-[#131d33]'}`}>
+              {/* PV Bar (degradê vermelho + coração vermelho) */}
+              <div className={`rounded-sm border-2 border-[#334155] p-2.5 shadow-[2px_2px_0_#020617] ${isBroken ? 'bg-[#3b121b]' : 'bg-[#1a0d12]'}`}>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Heart size={15} className={isBroken ? 'text-[#f87171]' : 'text-[#93c5fd]'} />
+                    <Heart size={15} className="fill-[#dc2626]/35 text-[#ef4444]" />
                     <span className="font-['Oswald'] text-sm font-bold uppercase tracking-wide">Pontos de Vida (PV)</span>
                     {isBroken && (
                       <span className="rounded-sm border-2 border-[#334155] bg-[#dc2626] px-2 py-0.5 font-['Oswald'] text-xs font-bold uppercase tracking-wider text-white">
@@ -465,15 +463,21 @@ export default function RadianciaSheetEditor({
                       onChange={e => setPvCurrent(Number(e.target.value) || 0)}
                       className="ml-1 w-16 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold"
                     />
-                    <span className="font-['Oswald'] text-sm">/ {calc.pvMax}</span>
+                    <span className="font-['Oswald'] text-sm text-[#94a3b8]">/</span>
+                    <input
+                      type="number"
+                      aria-label="PV máximo"
+                      title={`Valor da fórmula: ${calc.pvFormulaMax}`}
+                      value={calc.pvMax}
+                      onChange={e => updateRadiancia({ pvBonus: (Number(e.target.value) || 0) - calc.pvFormulaMax })}
+                      className="w-16 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold text-[#fca5a5]"
+                    />
                   </div>
                 </div>
-                <div className="h-4 w-full overflow-hidden rounded-sm border-2 border-[#334155] bg-[#1e293b]">
+                <div className="h-4 w-full overflow-hidden rounded-sm border-2 border-[#7f1d1d] bg-[#240d12]">
                   <div
                     style={{ width: `${pvPercent}%` }}
-                    className={`h-full transition-all ${
-                      isBroken ? 'bg-[#dc2626]' : 'bg-gradient-to-r from-[#f8fafc] to-[#cbd5e1]'
-                    }`}
+                    className="h-full bg-gradient-to-r from-[#7f1d1d] via-[#dc2626] to-[#f87171] transition-all"
                   />
                 </div>
               </div>
@@ -514,7 +518,15 @@ export default function RadianciaSheetEditor({
                       onChange={e => setPeCurrent(Number(e.target.value) || 0)}
                       className="ml-1 w-16 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold"
                     />
-                    <span className="font-['Oswald'] text-sm">/ {calc.peMax}</span>
+                    <span className="font-['Oswald'] text-sm text-[#94a3b8]">/</span>
+                    <input
+                      type="number"
+                      aria-label="PE máximo"
+                      title={`Valor da fórmula: ${calc.peFormulaMax}`}
+                      value={calc.peMax}
+                      onChange={e => updateRadiancia({ peBonus: (Number(e.target.value) || 0) - calc.peFormulaMax })}
+                      className="w-16 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-1.5 py-0.5 text-center font-['Oswald'] text-sm font-bold text-[#fde047]"
+                    />
                   </div>
                 </div>
                 <div className="h-4 w-full overflow-hidden rounded-sm border-2 border-[#334155] bg-[#1c1808]">
@@ -567,13 +579,13 @@ export default function RadianciaSheetEditor({
                         type="button"
                         onClick={() => toggleSoulMark(idx)}
                         title={isLost ? 'Marca perdida — clique para restaurar' : 'Marca disponível — clique para gastar'}
-                        className={`flex size-8 items-center justify-center rounded-sm border-2 border-[#334155] shadow-[1px_1px_0_#020617] transition ${
+                        className={`flex size-8 items-center justify-center rounded-sm border bg-transparent transition ${
                           isLost
-                            ? 'bg-[#dc2626] text-white'
-                            : 'bg-[#1d4ed8] text-[#facc15] hover:bg-[#2563eb]'
+                            ? 'border-[#1e293b] text-[#284574] opacity-75 hover:border-[#3b82f6]/50'
+                            : 'border-[#334155]/70 text-[#facc15] drop-shadow-[0_0_6px_rgba(250,204,21,0.45)] hover:border-[#facc15]'
                         }`}
                       >
-                        <RadianceCrestIcon className="size-4" />
+                        <RadianceCrestIcon className="size-5" />
                       </button>
                     );
                   })}
@@ -677,9 +689,9 @@ export default function RadianciaSheetEditor({
                 </div>
               </section>
 
-              {/* Status Derivados + Treino / Esforço / Fratura */}
+              {/* Status & Combate */}
               <section className={PANEL_CLASS}>
-                <ComicSectionHeader title="Status & Combate" color="red" />
+                <ComicSectionHeader title="Status & Combate" color="green" />
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-sm border-2 border-[#334155] bg-[#13203d] p-2.5 shadow-[2px_2px_0_#020617]">
                     <div className="flex items-center justify-between text-[10px] font-bold uppercase text-[#93c5fd]">
@@ -717,19 +729,24 @@ export default function RadianciaSheetEditor({
                     </div>
                   </div>
 
-                  <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-2.5 shadow-[2px_2px_0_#020617]">
-                    <div className="text-[10px] font-bold uppercase text-[#93c5fd]">Iniciativa</div>
-                    <div className="font-['Oswald'] text-3xl font-bold text-[#f1f5f9]">
-                      {calc.initiative >= 0 ? `+${calc.initiative}` : calc.initiative}
+                  <div className="col-span-2 rounded-sm border-2 border-[#334155] bg-[#090e1a] p-2.5 shadow-[2px_2px_0_#020617]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[10px] font-bold uppercase text-[#93c5fd]">Iniciativa</div>
+                        <div className="text-[10px] text-[#94a3b8]">= perícia Iniciativa</div>
+                      </div>
+                      <div className="font-['Oswald'] text-3xl font-bold text-[#f1f5f9]">
+                        {calc.initiative >= 0 ? `+${calc.initiative}` : calc.initiative}
+                      </div>
                     </div>
-                    <div className="mt-1 text-[10px] text-[#94a3b8]">= perícia Iniciativa</div>
                   </div>
 
+                  {/* Parte inferior: Limite de Graus e Limite de Calibração lado a lado */}
                   <div className="rounded-sm border-2 border-[#334155] bg-[#19160a] p-2.5 shadow-[2px_2px_0_#020617]">
                     <div className="text-[10px] font-bold uppercase text-[#fde047]">Limite de Graus</div>
                     <div className="font-['Oswald'] text-2xl font-bold text-[#f1f5f9]">{calc.limiteGraus}</div>
-                    <div className="mt-1 flex items-center justify-between text-[10px] text-[#94a3b8]">
-                      <span>Bônus</span>
+                    <div className="mt-1 flex items-center justify-between gap-1 text-[10px] text-[#94a3b8]">
+                      <span>Bônus manual</span>
                       <input
                         type="number"
                         aria-label="Bônus manual de Limite de Graus"
@@ -742,97 +759,29 @@ export default function RadianciaSheetEditor({
 
                   <div className="rounded-sm border-2 border-[#334155] bg-[#19160a] p-2.5 shadow-[2px_2px_0_#020617]">
                     <div className="text-[10px] font-bold uppercase text-[#fde047]">Limite de Calibração</div>
-                    <div className="font-['Oswald'] text-2xl font-bold text-[#f1f5f9]">{calc.limiteCalibracao}</div>
-                    <div className="mt-1 text-[10px] text-[#94a3b8]">
-                      {calc.limiteCalibracao > calc.limiteGraus ? '+1 Fonte/Calibrador' : 'Igual ao Limite'}
+                    <div className="flex items-baseline justify-between gap-1">
+                      <span className="font-['Oswald'] text-2xl font-bold text-[#f1f5f9]">{calc.limiteCalibracao}</span>
+                      <span className="text-[9px] text-[#94a3b8]">
+                        {calc.limiteCalibracao - Number(data.limiteCalibracaoBonus || 0) > calc.limiteGraus ? '+1 Fonte/Calib.' : 'Igual ao Lim.'}
+                      </span>
                     </div>
-                  </div>
-
-                  <div className="rounded-sm border-2 border-[#334155] bg-[#090e1a] p-2.5 shadow-[2px_2px_0_#020617]">
-                    <div className="text-[10px] font-bold uppercase text-[#93c5fd]">Bônus PV / PE</div>
-                    <div className="mt-1 grid grid-cols-2 gap-1 text-[10px] font-bold">
-                      <label className="flex flex-col">
-                        <span>PV</span>
-                        <input
-                          type="number"
-                          aria-label="Bônus manual de PV"
-                          value={Number(data.pvBonus || 0)}
-                          onChange={e => updateRadiancia({ pvBonus: Number(e.target.value) || 0 })}
-                          className="rounded border border-[#334155] px-1 py-0.5 text-center"
-                        />
-                      </label>
-                      <label className="flex flex-col">
-                        <span>PE</span>
-                        <input
-                          type="number"
-                          aria-label="Bônus manual de PE"
-                          value={Number(data.peBonus || 0)}
-                          onChange={e => updateRadiancia({ peBonus: Number(e.target.value) || 0 })}
-                          className="rounded border border-[#334155] px-1 py-0.5 text-center"
-                        />
-                      </label>
+                    <div className="mt-1 flex items-center justify-between gap-1 text-[10px] text-[#94a3b8]">
+                      <span>Bônus manual</span>
+                      <input
+                        type="number"
+                        aria-label="Bônus manual de Limite de Calibração"
+                        value={Number(data.limiteCalibracaoBonus || 0)}
+                        onChange={e => updateRadiancia({ limiteCalibracaoBonus: Number(e.target.value) || 0 })}
+                        className="w-12 rounded border border-[#334155] bg-[#090e1a] px-1 text-center font-bold text-[#f1f5f9]"
+                      />
                     </div>
                   </div>
                 </div>
-
-                {/* Treino, Esforço (+ only) & Fratura fields */}
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  <label className={LABEL_CLASS}>
-                    <span>PV de treino</span>
-                    <input
-                      type="number"
-                      value={data.pvTreino}
-                      onChange={e => updateRadiancia({ pvTreino: Number(e.target.value) || 0 })}
-                      className={FIELD_CLASS}
-                    />
-                  </label>
-                  <label className={LABEL_CLASS}>
-                    <span>PE de treino</span>
-                    <input
-                      type="number"
-                      value={data.peTreino}
-                      onChange={e => updateRadiancia({ peTreino: Number(e.target.value) || 0 })}
-                      className={FIELD_CLASS}
-                    />
-                  </label>
-                  {([
-                    { key: 'pvEsforco', label: 'PV perdidos por Esforço' },
-                    { key: 'peEsforco', label: 'PE perdidos por Esforço' },
-                  ] as const).map(item => {
-                    const val = Number(data[item.key] || 0);
-                    return (
-                      <div key={item.key} className={LABEL_CLASS} title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda">
-                        <span>{item.label}</span>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            aria-label={`Diminuir ${item.label}`}
-                            onClick={() => updateRadiancia({ [item.key]: Math.max(0, val - 1) })}
-                            title="Remover 1 ponto de Esforço (correção)"
-                            className="rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2.5 py-1.5 font-bold text-[#f1f5f9] shadow-[1px_1px_0_#020617] hover:bg-[#1e293b]"
-                          >
-                            −
-                          </button>
-                          <span className="flex-1 rounded-sm border-2 border-[#334155] bg-[#2a1117] px-2 py-1.5 text-center font-['Oswald'] text-sm font-bold text-[#fca5a5]">
-                            −{val}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={`Aumentar ${item.label}`}
-                            onClick={() => updateRadiancia({ [item.key]: val + 1 })}
-                            title="Só Treinar Vitalidade e Treinar Energia cobrem essa perda"
-                            className="rounded-sm border-2 border-[#334155] bg-[#dc2626] px-2.5 py-1.5 font-bold text-white shadow-[1px_1px_0_#020617] hover:bg-[#ef4444]"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <p className="mt-1.5 text-[11px] font-medium text-[#94a3b8]">
-                  Esforço: só Treinar Vitalidade e Treinar Energia cobrem essa perda. Perdas por Fratura: PV −{calc.effectivePvFratura} / PE −{calc.effectivePeFratura}.
-                </p>
+                {(calc.effectivePvFratura > 0 || calc.effectivePeFratura > 0) && (
+                  <p className="mt-2 text-[11px] font-medium text-[#fca5a5]">
+                    Perdas por Fratura aplicadas ao máximo: PV −{calc.effectivePvFratura} / PE −{calc.effectivePeFratura}.
+                  </p>
+                )}
               </section>
             </aside>
 
@@ -844,7 +793,7 @@ export default function RadianciaSheetEditor({
                 <div>
                   <ComicSectionHeader
                     title="Vetores"
-                    color="red"
+                    color="green"
                     right={
                       <span className="rounded-sm border border-[#334155] bg-[#090e1a] px-2 py-0.5 text-[11px] font-bold text-[#94a3b8]">
                         Teto: {calc.vetorCeil}
@@ -1576,35 +1525,26 @@ export default function RadianciaSheetEditor({
               </p>
               <div className="grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2">
                 {calc.skills.map(sk => {
-                  const ptOver = sk.pt > calc.ptMaxPerSkill;
+                  const ptVal = sk.pt + sk.manualBonus;
+                  const ptOver = ptVal > calc.ptMaxPerSkill;
                   return (
                     <div
                       key={sk.name}
-                      className="grid grid-cols-[1fr_46px_54px_54px_54px_54px] items-center gap-1 border-b border-[#24324a] py-1.5 text-xs"
+                      className="grid grid-cols-[minmax(130px,175px)_40px_44px_56px_50px] items-center gap-2 border-b border-[#24324a] py-1.5 text-xs"
                     >
                       <div className="flex min-w-0 items-center gap-1.5 font-bold">
-                        <span className="truncate">{sk.name}</span>
+                        <span className="truncate text-sm">{sk.name}</span>
                         <SoftBadge
                           active={ptOver}
                           text={`>${calc.ptMaxPerSkill}`}
                           hint={`Máximo de referência: ${calc.ptMaxPerSkill} PT`}
                         />
                       </div>
-                      <span className="text-center font-['Space_Mono'] text-[#94a3b8]" title="Base">
+                      <span className="text-center font-['Space_Mono'] text-xs text-[#94a3b8]" title="Base (Atributos)">
                         {sk.base}
                       </span>
-                      <input
-                        type="number"
-                        aria-label={`PT ${sk.name}`}
-                        title="PT (máx. ref.)"
-                        value={sk.pt}
-                        onChange={e => updateSkillPT(sk.name, Number(e.target.value) || 0)}
-                        className={`rounded-sm border px-1 py-0.5 text-center font-bold ${
-                          ptOver ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
-                        }`}
-                      />
                       <span
-                        title="Profissão (+1)"
+                        title="Profissão / Origem (+1)"
                         className={`rounded-sm px-1 py-0.5 text-center font-bold ${
                           sk.profBonus ? 'bg-[#172554] text-[#60a5fa]' : 'text-[#94a3b8]'
                         }`}
@@ -1613,11 +1553,13 @@ export default function RadianciaSheetEditor({
                       </span>
                       <input
                         type="number"
-                        aria-label={`Bônus manual ${sk.name}`}
-                        title="Bônus manual"
-                        value={sk.manualBonus}
-                        onChange={e => updateSkillManualBonus(sk.name, Number(e.target.value) || 0)}
-                        className="rounded-sm border border-[#475569] bg-[#090e1a] px-1 py-0.5 text-center font-bold"
+                        aria-label={`PT ${sk.name}`}
+                        title="PT / bônus manual (máx. ref.)"
+                        value={ptVal}
+                        onChange={e => updateSkillPT(sk.name, Number(e.target.value) || 0)}
+                        className={`rounded-sm border px-1 py-0.5 text-center font-bold ${
+                          ptOver ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
+                        }`}
                       />
                       <span className="rounded-sm border border-[#334155] bg-[#2e2408] py-0.5 text-center font-['Oswald'] text-sm font-bold text-[#f1f5f9]">
                         {sk.total}
@@ -1627,12 +1569,11 @@ export default function RadianciaSheetEditor({
                 })}
               </div>
               <div className="mt-2 grid grid-cols-1 gap-x-6 text-[10px] font-bold uppercase text-[#94a3b8] md:grid-cols-2">
-                <div className="grid grid-cols-[1fr_46px_54px_54px_54px_54px] gap-1">
+                <div className="grid grid-cols-[minmax(130px,175px)_40px_44px_56px_50px] gap-2">
                   <span>Perícia</span>
-                  <span className="text-center">Base</span>
+                  <span className="text-center">Atrib.</span>
+                  <span className="text-center">Orig.</span>
                   <span className="text-center">PT</span>
-                  <span className="text-center">Prof.</span>
-                  <span className="text-center">Manual</span>
                   <span className="text-center">Total</span>
                 </div>
               </div>
@@ -1781,7 +1722,7 @@ export default function RadianciaSheetEditor({
             <section className={PANEL_CLASS}>
               <ComicSectionHeader
                 title="Talentos"
-                color="red"
+                color="green"
                 right={
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-sm border border-[#334155] bg-[#facc15] px-2 py-0.5 font-bold text-[#0f172a]">
@@ -2264,159 +2205,6 @@ export default function RadianciaSheetEditor({
                         }
                         className={FIELD_CLASS}
                       />
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Itens forjados */}
-            <section className={PANEL_CLASS}>
-              <ComicSectionHeader
-                title="Itens Forjados (Forjar Item)"
-                color="gold"
-                right={
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const firstEss = data.essencias[0];
-                      const next: RadianciaItemForjado = {
-                        id: newId(),
-                        nome: '',
-                        essenciaId: firstEss?.id || '',
-                        essenciaNome: firstEss?.nome || '',
-                        preco: 0,
-                      };
-                      updateRadiancia({ itensForjados: [...data.itensForjados, next] });
-                    }}
-                    className="inline-flex items-center gap-1 rounded-sm border-2 border-[#334155] bg-[#090e1a] px-2.5 py-1 text-xs font-bold uppercase text-[#f1f5f9]"
-                  >
-                    <Hammer size={12} /> Item Forjado
-                  </button>
-                }
-              />
-              <p className="mb-3 text-xs font-semibold text-[#94a3b8]">
-                Referência: máximo de ⌈valor da Essência ÷ 3⌉ itens forjados por Essência, preço até 50 × valor da Essência ($).
-              </p>
-              <div className="flex flex-col gap-2.5">
-                {data.itensForjados.map(fi => {
-                  const matchedEss =
-                    data.essencias.find(e => e.id === fi.essenciaId) ||
-                    data.essencias.find(e => normalizeTextKey(e.nome) === normalizeTextKey(fi.essenciaNome));
-                  const essVal = matchedEss ? Number(matchedEss.valor || 0) : 0;
-                  const maxForjadosEss = Math.ceil(essVal / 3);
-                  const maxPrecoEss = 50 * essVal;
-                  const countFromEss = matchedEss
-                    ? data.itensForjados.filter(
-                        x =>
-                          x.essenciaId === matchedEss.id ||
-                          normalizeTextKey(x.essenciaNome) === normalizeTextKey(matchedEss.nome)
-                      ).length
-                    : 0;
-                  const overCount = Boolean(matchedEss && countFromEss > maxForjadosEss);
-                  const overPrice = Boolean(matchedEss && Number(fi.preco || 0) > maxPrecoEss);
-
-                  return (
-                    <div
-                      key={fi.id}
-                      className={`grid grid-cols-1 items-center gap-2 rounded-sm border-2 p-2.5 sm:grid-cols-12 ${
-                        overCount || overPrice ? 'border-[#ef4444] bg-[#2a1117]' : 'border-[#334155] bg-[#090e1a]'
-                      }`}
-                    >
-                      <input
-                        type="text"
-                        placeholder="Nome do item forjado"
-                        value={fi.nome}
-                        onChange={e =>
-                          updateRadiancia({
-                            itensForjados: data.itensForjados.map(x =>
-                              x.id === fi.id ? { ...x, nome: e.target.value } : x
-                            ),
-                          })
-                        }
-                        className={`${FIELD_CLASS} sm:col-span-4`}
-                      />
-                      <div className="sm:col-span-4">
-                        {data.essencias.length > 0 ? (
-                          <select
-                            value={fi.essenciaId}
-                            onChange={e => {
-                              const found = data.essencias.find(es => es.id === e.target.value);
-                              updateRadiancia({
-                                itensForjados: data.itensForjados.map(x =>
-                                  x.id === fi.id
-                                    ? {
-                                        ...x,
-                                        essenciaId: e.target.value,
-                                        essenciaNome: found?.nome || '',
-                                      }
-                                    : x
-                                ),
-                              });
-                            }}
-                            className={FIELD_CLASS}
-                          >
-                            <option value="">Selecionar Essência...</option>
-                            {data.essencias.map(es => (
-                              <option key={es.id} value={es.id}>
-                                {es.nome} (valor {es.valor})
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <input
-                            type="text"
-                            placeholder="Essência de origem"
-                            value={fi.essenciaNome}
-                            onChange={e =>
-                              updateRadiancia({
-                                itensForjados: data.itensForjados.map(x =>
-                                  x.id === fi.id ? { ...x, essenciaNome: e.target.value } : x
-                                ),
-                              })
-                            }
-                            className={FIELD_CLASS}
-                          />
-                        )}
-                      </div>
-                      <label className="flex items-center gap-1 text-xs font-bold sm:col-span-3">
-                        <span>$</span>
-                        <input
-                          type="number"
-                          value={fi.preco}
-                          onChange={e =>
-                            updateRadiancia({
-                              itensForjados: data.itensForjados.map(x =>
-                                x.id === fi.id ? { ...x, preco: Number(e.target.value) || 0 } : x
-                              ),
-                            })
-                          }
-                          className={FIELD_CLASS}
-                        />
-                        <SoftBadge
-                          active={overPrice}
-                          text={`>$${maxPrecoEss}`}
-                          hint={`Preço máximo de referência: $${maxPrecoEss} (50 × valor ${essVal}).`}
-                        />
-                        <SoftBadge
-                          active={overCount}
-                          text={`>${maxForjadosEss}`}
-                          hint={`Máximo de referência: ${maxForjadosEss} itens forjados dessa Essência (⌈${essVal} ÷ 3⌉).`}
-                        />
-                      </label>
-                      <div className="flex justify-end sm:col-span-1">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateRadiancia({
-                              itensForjados: data.itensForjados.filter(x => x.id !== fi.id),
-                            })
-                          }
-                          className="rounded border border-[#334155] bg-[#3b121b] p-1.5 text-[#fca5a5]"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
                     </div>
                   );
                 })}

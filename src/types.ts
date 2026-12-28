@@ -158,6 +158,7 @@ export interface RadianciaSheetData {
   movBonus?: number;
   marcasAlmaBonus?: number;
   limiteGrausBonus?: number;
+  limiteCalibracaoBonus?: number;
   ptExtras?: number;
   essenciaTreino?: number;
   vetorTreino?: number;
